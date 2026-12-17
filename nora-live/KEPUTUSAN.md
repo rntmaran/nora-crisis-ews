@@ -61,6 +61,13 @@ Tanggal keputusan: 17 Desember 2026. Ditetapkan oleh penulis skripsi: dashboard 
 | Koreksi label juga di kartu peringatan (Verifikasi) dan di mode simulasi; di simulasi koreksi memindahkan unggahan antarkategori pada hitungan jam itu | Hanya di tab Unggahan, mode aktual | Human-in-the-loop harus konsisten di semua tempat unggahan tampil |
 | Pemutaran dijeda otomatis selama form koreksi terbuka | Pemutaran jalan terus | Render tiap tick menghapus form yang sedang diisi |
 
+## Deviasi volume data aktual (17 Des 2026, masukan penulis)
+
+| Keputusan | Ditolak | Alasan |
+|---|---|---|
+| Deviasi volume dihitung dari volume sampel harian berbobot terhadap baseline 7 hari pertama (8–14 Nov); menggantikan keputusan "tidak tersedia" di atas | Volume tetap "tidak tersedia" | Penulis menilai indikator volume wajib berjalan; keterbatasan sampel (maks. 50/platform) ditulis di layar dan README |
+| Volume tetap dihitung pada hari dengan < 10 unggahan relevan | Ikut aturan minimal 10 unggahan | Aturan minimal 10 unggahan untuk indikator proporsi (X2–X4); hari sepi justru berarti deviasi volume rendah |
+
 ## Yang tetap mengikuti spec
 
 - Status isu (Insiden/Darurat/Krisis) diisi analis, terpisah dari level, tidak otomatis.

@@ -417,6 +417,7 @@ function realInit(){
  posts=RD.posts.map(r=>{const e=r.eng||{},parts=[e.like,e.com,e.share].filter(v=>v!=null),k=r.ts?dkey(r.ts):null;
   return {...r,real:true,t:r.ts?Date.parse(r.ts):null,h:k in ix?ix[k]:-1,min:r.ts?Math.floor((Date.parse(r.ts)+WIB)%DAY/6e4):0,tier:r.src==='media'?2:r.src==='berpengaruh'?1:0,eng:parts.length?parts.reduce((s,v)=>s+v,0):null,cat:'netral',delta:0}})}
 const WD=()=>RX?RX.days.length:14;
+const BASE_D=7; // hari baseline volume data aktual
 const POOL=6; // hari < 10 unggahan relevan digabung dengan hingga 6 hari sebelumnya (jendela maks. 7 hari)
 function setK(k){RX.k=k;RX.cut=k>=RX.kmax?RX.tEnd+1:RX.t0+(k+1)*RX.step}
 function computeReal(){
@@ -428,13 +429,16 @@ function computeReal(){
   if(l.delta!=null){c.nd++;if(l.delta===.5)c.d5++;if(l.delta===1)c.d1++}}
  now=D-1;const agg=[];
  for(let h=0;h<D;h++){const o={h,N:0,W:0,neg:0,attr:0,d5:0,d1:0,nd:0},c=hist.get(h);for(const p of on){const q=c[p.id];o.N+=q.N;o.W+=q.W;o.neg+=q.neg;o.attr+=q.attr;o.d5+=q.d5;o.d1+=q.d1;o.nd+=q.nd}agg.push(o)}
- mb=mean(agg.map(o=>o.W));sb=sdev(agg.map(o=>o.W));
+ // Baseline volume = 7 hari pertama jendela (sebelum kasus memuncak). Selama masa baseline, deviasi volume tidak tersedia.
+ const base=agg.slice(0,BASE_D).map(o=>o.W),hasB=D>BASE_D;mb=hasB?mean(base):null;sb=hasB?sdev(base):null;
  pbase={};for(const p of PL)pbase[p.id]=mean(agg.map((_,h)=>hist.get(h)[p.id].W));
  agg.forEach((o,i)=>{o.score=null;o.lv=null;o.v=o.s=o.a=o.d=null;if(!on.length)return;
+  // Deviasi volume tidak butuh minimal 10 unggahan: hari sepi berarti deviasi rendah, tetap informatif.
+  if(hasB&&i>=BASE_D){const z=sb>0?(o.W-mb)/sb:(o.W>mb?3:0);o.z=z;o.v=clamp(z,0,3)/3*100}
   let N=o.N,neg=o.neg,attr=o.attr,d5=o.d5,d1=o.d1,nd=o.nd,k=0;
   while(N<10&&k<POOL&&i-k-1>=0){k++;const q=agg[i-k];N+=q.N;neg+=q.neg;attr+=q.attr;d5+=q.d5;d1+=q.d1;nd+=q.nd}
   o.pool=k;o.Np=N;o.negp=neg;o.attrp=attr;o.d5p=d5;o.d1p=d1;o.ndp=nd;if(N<10)return;
-  // Volume tidak dihitung: tarikan dibatasi 50/platform, jadi jumlahnya bukan volume percakapan sebenarnya.
+  // Volume = jumlah unggahan relevan sampel berbobot kredibilitas per hari (tarikan maks. 50/platform, jadi ini volume sampel, bukan populasi).
   // Divergensi hanya dari unggahan yang terbit setelah narasi acuan berlaku; sebelum itu tidak tersedia.
   o.s=neg/N*100;o.a=neg?attr/neg*100:0;o.d=nd?(d5*.5+d1)/nd*100:null;
   let num=0,den=0;for(const I of IND)if(o[I.k]!=null){num+=I.w*o[I.k];den+=I.w}
@@ -546,7 +550,7 @@ function rRing(){const o=cur();
  $('#c-status').innerHTML=`<h2>Status isu</h2><div><p class="num">${status||'—'}</p><p class="sm mute" style="margin-top:6px">${status?'Ditetapkan analis':'Belum ditetapkan analis'}</p></div>
   <div style="border-top:1px solid var(--line);padding-top:16px"><p class="sm mute">Menunggu verifikasi</p><p class="num" style="margin-top:6px">${pend}<span class="sm mute" style="font-weight:400;letter-spacing:0"> dari ${alerts.length} peringatan</span></p></div>
   <button class="pri" type="button" data-go="verifikasi" style="margin-top:auto">Buka verifikasi</button>`;
- $('#c-ind').innerHTML=IND.map(I=>`<article class="card s3"><div class="ch"><h2>${I.name}</h2><span class="chip">${I.w*100}%</span></div><p class="num">${f1(o[I.k])}</p><div class="trk"><i style="width:${clamp(o[I.k]??0,0,100)}%;background:${toneC(I.tone)}"></i></div><p class="sm mute">${o[I.k]==null?'tidak tersedia':f1(ctr(I,o))+' poin ke skor'}</p></article>`).join('');
+ $('#c-ind').innerHTML=IND.map(I=>`<article class="card s3"><div class="ch"><h2>${I.name}</h2><span class="chip">${I.w*100}%</span></div><p class="num">${f1(o[I.k])}</p><div class="trk"><i style="width:${clamp(o[I.k]??0,0,100)}%;background:${toneC(I.tone)}"></i></div><p class="sm mute">${o[I.k]==null?'tidak tersedia':o.score==null?'skor tidak tersedia hari ini':f1(ctr(I,o))+' poin ke skor'}</p></article>`).join('');
  const vp=visPosts(),sg=sugSet(vp),sp=vp.filter(x=>sg.has(x.id));
  $('#c-sug').innerHTML=`<div class="ch"><h2>Saran AI: kemungkinan pemicu</h2><a href="#unggahan" class="sm">Semua unggahan</a></div><div class="plist">${sp.length?sp.map(x=>postHTML(x,true)).join(''):'<div class="empty">Belum ada unggahan negatif dengan engagement tinggi.</div>'}</div><p class="sm mute">Unggahan negatif paling awal dengan engagement 10% teratas. Perlu dicek analis.</p>`;
  const p=row(o.h-STEP()),ups=o.score==null?[]:IND.map(I=>({I,na:o[I.k]==null,dc:p&&p.score!=null?ctr(I,o)-ctr(I,p):0})).sort((a,b)=>b.dc-a.dc);
@@ -560,8 +564,8 @@ function srcHTML(){const m=RD.meta,inW=posts.filter(x=>x.h>=0).length,rel=posts.
  return `<p class="sm mute" style="border-top:1px solid var(--line);padding-top:14px">Sumber: ${f0(m.n)} unggahan publik ditarik lewat Apify (maks. ${m.max_rows} per platform), dilabeli ${esc(m.model||'Gemini')}. ${f0(inW)} masuk jendela ${WD()} hari (${FMD.format(dayDate(0))}–${FMD.format(dayDate(now))}), ${f0(rel)} relevan dan dihitung. Akun disamarkan.</p>`}
 function rLini(){
  if(noPlat()){$('#ch-all').innerHTML='';$('#heat').innerHTML=EMPTY;$('#riwayat').innerHTML='';return}
- const sim=M==='sim';$('#lini-h').textContent=sim?'Skor komposit sejak baseline':`Skor komposit harian, ${FMD.format(dayDate(0))}–${FMD.format(dayDate(now))}`;$('#lini-base').hidden=!sim;
- chart($('#ch-all'),{n:rows.length,H:280,series:[{d:rows.map(o=>o.score),area:1}],bands:1,shade:sim?[0,47]:null,vl:sim?[[48,'Pemantauan dimulai']]:RD.meta.narasi_berlaku&&RX.nh<=now?[[RX.nh,'Klarifikasi resmi']]:[],xl:xlab(rows),tip:scoreTip(rows),pick:i=>drill(rows[i].h),dots:alerts.map(a=>[a.h+OFF(),a.score,dotC(a.lv)])});
+ const sim=M==='sim';$('#lini-h').textContent=sim?'Skor komposit sejak baseline':`Skor komposit harian, ${FMD.format(dayDate(0))}–${FMD.format(dayDate(now))}`;$('#lini-base').lastChild.textContent=sim?'Baseline 48 jam':'Baseline 7 hari';
+ chart($('#ch-all'),{n:rows.length,H:280,series:[{d:rows.map(o=>o.score),area:1}],bands:1,shade:sim?[0,47]:[0,Math.min(BASE_D,rows.length)-1],vl:sim?[[48,'Pemantauan dimulai']]:RD.meta.narasi_berlaku&&RX.nh<=now?[[RX.nh,'Klarifikasi resmi']]:[],xl:xlab(rows),tip:scoreTip(rows),pick:i=>drill(rows[i].h),dots:alerts.map(a=>[a.h+OFF(),a.score,dotC(a.lv)])});
  const n=rows.length,on=PL.filter(p=>plat[p.id]);
  $('#heat').innerHTML=on.map(p=>`<div class="hr"><span>${p.name}</span><div class="cells" style="grid-template-columns:repeat(${n},minmax(0,1fr))">${rows.map(o=>{const r=pbase[p.id]?hist.get(o.h)[p.id].W/pbase[p.id]:0;return `<i title="${lbl(o.h)}: ${f1(r)}× baseline" style="background:color-mix(in srgb,var(--ink) ${Math.round(clamp(r/4,0,1)*88+6)}%,transparent)"></i>`}).join('')}</div></div>`).join('')+`<div class="ax"><span></span><div><span>${lbl(rows[0].h)}</span><span>${lbl(now)}</span></div></div>`;
  const ev=[];let prev;
@@ -571,12 +575,12 @@ function rLini(){
 function rInd(){
  if(noPlat()){$('#ind-cards').innerHTML=`<div class="s12">${EMPTY}</div>`;$('#stack').innerHTML='';return}
  const o=cur(),L=rows.slice(-48),real=M==='real';
- $('#ind-f').textContent=real?'Skor sampel = rata-rata berbobot indikator yang tersedia (bobot 30 / 30 / 25 / 15, dinormalisasi)':'Skor = 0,30 Volume + 0,30 Negatif + 0,25 Atribusi + 0,15 Divergensi';
+ $('#ind-f').textContent=real?'Skor = 0,30 Volume + 0,30 Negatif + 0,25 Atribusi + 0,15 Divergensi; indikator yang tidak tersedia dilewati dan bobotnya dinormalisasi. Volume = unggahan sampel berbobot per hari dibanding baseline 7 hari pertama.':'Skor = 0,30 Volume + 0,30 Negatif + 0,25 Atribusi + 0,15 Divergensi';
  $('#stack-h').textContent=real?'Kontribusi ke skor per hari':'Kontribusi ke skor, 48 jam terakhir';
- const inp={v:real?[['Status','tidak tersedia'],['Sebab','tarikan dibatasi'],['ΣW hari ini',f0(o.W)]]:[['ΣW jam ini',f0(o.W)],['Baseline',f1(mb)],['z',f1(o.z)]],s:[['Negatif',f0(o.negp)],['Unggahan',f0(o.Np)],['Digabung',o.pool?o.pool+' '+U():'—']],a:[['Atribusi',f0(o.attrp)],['Negatif',f0(o.negp)],['Rasio',o.negp?f1(o.attrp/o.negp*100)+'%':'—']],d:o.d==null&&real?[['Status','tidak tersedia'],['Sebab',RD.meta.narasi?'belum ada unggahan sesudah narasi':'narasi acuan belum ada'],['Unggahan',f0(o.Np)]]:[['δ 0,5',f0(o.d5p)],['δ 1',f0(o.d1p)],['Unggahan',f0(o.Np)]]};
+ const inp={v:real&&o.v==null?[['Status','tidak tersedia'],['Sebab','masa baseline 7 hari'],['ΣW hari ini',f0(o.W)]]:real?[['ΣW hari ini',f0(o.W)],['Baseline 7 hari',f1(mb)],['z',f1(o.z)]]:[['ΣW jam ini',f0(o.W)],['Baseline',f1(mb)],['z',f1(o.z)]],s:[['Negatif',f0(o.negp)],['Unggahan',f0(o.Np)],['Digabung',o.pool?o.pool+' '+U():'—']],a:[['Atribusi',f0(o.attrp)],['Negatif',f0(o.negp)],['Rasio',o.negp?f1(o.attrp/o.negp*100)+'%':'—']],d:o.d==null&&real?[['Status','tidak tersedia'],['Sebab',RD.meta.narasi?'belum ada unggahan sesudah narasi':'narasi acuan belum ada'],['Unggahan',f0(o.Np)]]:[['δ 0,5',f0(o.d5p)],['δ 1',f0(o.d1p)],['Unggahan',f0(o.Np)]]};
  const box=$('#ind-cards');
  if(!box.children.length){box.innerHTML=IND.map(I=>`<article class="card s6"><div class="ch"><div><h2>${I.name}</h2><p class="sm mute">${I.sub}</p></div><span class="chip">bobot ${I.w*100}%</span></div><div class="ch" style="align-items:flex-end"><p class="num" id="iv-${I.k}"></p><p class="sm mute" id="ip-${I.k}"></p></div><div class="kv" id="ik-${I.k}"></div><svg class="cv" id="sm-${I.k}" role="img" aria-label="${I.name} per jam"></svg></article>`).join('');for(const I of IND)hookTip($('#sm-'+I.k))}
- for(const I of IND){$('#iv-'+I.k).textContent=f1(o[I.k]);$('#ip-'+I.k).textContent=o[I.k]==null?'tidak tersedia':`${f1(ctr(I,o))} poin`;
+ for(const I of IND){$('#iv-'+I.k).textContent=f1(o[I.k]);$('#ip-'+I.k).textContent=o[I.k]==null?'tidak tersedia':o.score==null?'skor tidak tersedia':`${f1(ctr(I,o))} poin`;
   $('#ik-'+I.k).innerHTML=inp[I.k].map(([a,b])=>`<div><b>${b}</b><span>${a}</span></div>`).join('');
   chart($('#sm-'+I.k),{n:L.length,H:150,ticks:[0,50,100],series:[{d:L.map(r=>r[I.k]),area:1}],xl:xlab(L),tip:i=>`<b>${lbl(L[i].h)}</b><br>${I.name}: ${L[i][I.k]==null?'tidak tersedia':f1(L[i][I.k])}`})}
  const svg=$('#stack'),w=svg.clientWidth;
