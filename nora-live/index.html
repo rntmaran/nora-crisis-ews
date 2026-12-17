@@ -463,7 +463,7 @@ const row=h=>rows[h+OFF()];
 const badge=(lv,big)=>lv==null?'<span class="lv na">Tidak tersedia</span>':`<span class="lv l${lv}${big?' big':''}"><svg viewBox="0 0 12 12" width="${big?13:11}" height="${big?13:11}" aria-hidden="true">${SHP[lv]}</svg>${LV[lv]}</span>`;
 const visPosts=()=>posts.filter(x=>plat[x.p]&&seen(x));
 const engv=x=>x.eng??-1;
-function sugSet(list){list=list.filter(x=>!x.real||inCalc(x));if(!list.length)return new Set();const e=list.map(engv).sort((a,b)=>a-b),q=Math.max(0,e[Math.floor(e.length*.9)]);
+function sugSet(list){list=list.filter(x=>x.real?inCalc(x):x.rel!==false);if(!list.length)return new Set();const e=list.map(engv).sort((a,b)=>a-b),q=Math.max(0,e[Math.floor(e.length*.9)]);
  return new Set(list.filter(x=>x.cat!=='netral'&&engv(x)>=q).sort((a,b)=>a.h-b.h||a.min-b.min).slice(0,3).map(x=>x.id))}
 const fillKw=t=>t.split('{kw}').join(kw);
 function srcLabel(x){if(x.p==='nf')return x.tier===2?'Media daring':x.tier===1?'Pengguna forum aktif':'Pengguna forum';return x.tier===2?'Figur publik':'Akun'}
@@ -472,18 +472,23 @@ function realPostHTML(x,sug){const l=lab(x),c=corr[x.id],off=x.h<0||(l&&!l.rel);
  const why=x.h<0?`Di luar jendela ${WD()} hari, tidak dihitung`:l&&!l.rel?'Di luar topik, tidak dihitung':'';
  const cred=x.src_known===false?'<span class="cred">Kredibilitas tidak tersedia</span>':`<span class="cred t${x.tier}">${TIER[x.tier]}</span>`;
  return `<article class="post${sug?' sug':''}${off?' ofs':''}" data-id="${x.id}"><div class="ph"><span class="pf">${PLn(x.p)}</span><span class="mute">${esc(x.p==='nf'?(x.outlet||'Media daring'):x.author)}</span>${cred}<time>${x.ts?FMT.format(new Date(x.ts)):'Waktu tidak tersedia'}</time></div>
- <p class="tx">${esc(x.text)}</p><div class="pm"><span class="cat">${l?CAT[x.cat]+(x.cat==='divergensi'?` · δ ${x.delta===1?'1':'0,5'}`:''):'Label tidak tersedia'}</span><span>${x.eng==null?'Interaksi tidak tersedia':f0(x.eng)+' interaksi'}</span>${why?`<span>${why}</span>`:''}${sug?'<span class="ai">Saran AI: kemungkinan pemicu</span>':''}${x.url?`<a href="${esc(x.url)}" target="_blank" rel="noopener">Buka artikel</a>`:''}</div>
+ <p class="tx">${esc(x.text)}</p><div class="pm"><span class="cat">${l?CAT[x.cat]+(x.cat==='divergensi'?` · δ ${x.delta===1?'1':'0,5'}`:''):'Label tidak tersedia'}</span><span>${x.eng==null?'Interaksi tidak tersedia':f0(x.eng)+' interaksi'}</span>${why?`<span>${why}</span>`:''}${sug?'<span class="ai">Saran AI: kemungkinan pemicu</span>':''}${x.url?`<a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">${x.p==='nf'?'Buka artikel':'Lihat unggahan asli'} ↗</a>`:x.url_hidden?'<span title="Unggahan ini menyebut nama orang biasa yang sudah disamarkan">Tautan disembunyikan demi privasi</span>':''}</div>
  ${l?`<div class="lab"><span>${c?`Dikoreksi ${esc(c.an)} pukul ${c.at}:`:'Label Gemini:'}</span><b>${SENT[l.sent]||l.sent}</b>${l.sent==='negatif'?`<span>· atribusi ${ATTR[l.attr]||l.attr}</span>`:''}${l.sark?'<span>· sarkasme</span>':''}${l.ck?'<span>· campur kode</span>':''}${c?'':`<span>· ${esc(l.why||'')}</span>`}<button class="lk" type="button" data-fix="${x.id}">Koreksi label</button></div>`:''}</article>`}
-function fixHTML(x){const l=lab(x),o=(k,v,t)=>`<option value="${v}"${String(l[k])===String(v)?' selected':''}>${t}</option>`;
+// Unggahan simulasi tidak punya label AI; labelnya diturunkan dari kategori yang dibuat generator.
+const simLab=x=>({rel:x.rel!==false,sent:x.cat==='netral'?'netral':'negatif',attr:x.cat==='atribusi'?'preventable':'tidak_jelas',delta:x.cat==='divergensi'?x.delta:0});
+const labOf=x=>x.real?lab(x):simLab(x);
+const ID=x=>String(x.id);
+function fixHTML(x){const l=labOf(x),o=(k,v,t)=>`<option value="${v}"${String(l[k])===String(v)?' selected':''}>${t}</option>`;
  return `<div class="fix"><label>Relevan dengan topik<select data-k="rel">${o('rel',true,'Ya')}${o('rel',false,'Tidak')}</select></label>
  <label>Sentimen<select data-k="sent">${Object.entries(SENT).map(([v,t])=>o('sent',v,t)).join('')}</select></label>
  <label>Atribusi<select data-k="attr">${Object.entries(ATTR).map(([v,t])=>o('attr',v,t)).join('')}</select></label>
- ${RD.meta.narasi?`<label>Divergensi<select data-k="delta">${o('delta',0,'δ 0')}${o('delta',.5,'δ 0,5')}${o('delta',1,'δ 1')}</select></label>`:''}
+ ${!x.real||l.delta!=null?`<label>Divergensi<select data-k="delta">${o('delta',0,'δ 0')}${o('delta',.5,'δ 0,5')}${o('delta',1,'δ 1')}</select></label>`:''}
  <label>Analis<input data-k="an" type="text" maxlength="40" value="${esc($('#analis').value.trim())}" placeholder="RA"></label>
- <button class="pri" type="button" data-save="${x.id}">Simpan</button><button type="button" data-cancel>Batal</button><p class="err"></p></div>`}
+ <button class="pri" type="button" data-save="${x.id}">Simpan</button><button type="button" data-cancel>Batal</button><p class="err"></p>${holdAuto?'<p class="note" style="flex-basis:100%;margin:0">Pemutaran dijeda selama koreksi, lalu lanjut otomatis.</p>':''}</div>`}
 function postHTML(x,sug){if(x.real)return realPostHTML(x,sug);const p=PLm[x.p];
- return `<article class="post${sug?' sug':''}"><div class="ph"><span class="pf">${p.name}</span><span class="mute">${srcLabel(x)} #${x.hash}</span><span class="cred t${x.tier}">${TIER[x.tier]}</span><time>${lbl(x.h,x.min)}</time></div>
- <p class="tx">${esc(fillKw(x.text))}</p><div class="pm"><span class="cat">${CAT[x.cat]}${x.cat==='divergensi'?` · δ ${x.delta===1?'1':'0,5'}`:''}</span><span>${f0(x.eng)} interaksi</span>${sug?'<span class="ai">Saran AI: kemungkinan pemicu</span>':''}</div></article>`}
+ return `<article class="post${sug?' sug':''}${x.rel===false?' ofs':''}" data-id="${x.id}"><div class="ph"><span class="pf">${p.name}</span><span class="mute">${srcLabel(x)} #${x.hash}</span><span class="cred t${x.tier}">${TIER[x.tier]}</span><time>${lbl(x.h,x.min)}</time></div>
+ <p class="tx">${esc(fillKw(x.text))}</p><div class="pm"><span class="cat">${CAT[x.cat]}${x.cat==='divergensi'?` · δ ${x.delta===1?'1':'0,5'}`:''}</span><span>${f0(x.eng)} interaksi</span>${x.rel===false?'<span>Di luar topik, tidak dihitung</span>':''}${sug?'<span class="ai">Saran AI: kemungkinan pemicu</span>':''}<span class="mute">Unggahan simulasi, tanpa tautan asli</span></div>
+ ${(()=>{const l=simLab(x);return `<div class="lab"><span>${x.fix?`Dikoreksi ${esc(x.fix.an)} pukul ${x.fix.at}:`:'Label sistem:'}</span><b>${SENT[l.sent]}</b>${l.sent==='negatif'?`<span>· atribusi ${ATTR[l.attr]}</span>`:''}<button class="lk" type="button" data-fix="${x.id}">Koreksi label</button></div>`})()}</article>`}
 function runStart(){let i=rows.length-1;const lv=rows[i].lv;while(i>OFF()&&rows[i-1].lv===lv)i--;return rows[i].h}
 function drill(h){uf.day=h;uf.limit=30;go('unggahan');scrollTo({top:0,behavior:'smooth'})}
 const platRatio=h=>PL.filter(q=>plat[q.id]).map(q=>({q,r:pbase[q.id]?hist.get(h)[q.id].W/pbase[q.id]:0})).sort((a,b)=>b.r-a.r);
@@ -601,7 +606,7 @@ function rPosts(){
  $('#pcount').innerHTML=noPlat()?'':`${uf.day!=null?`<button class="lk" type="button" id="dayx" title="Hapus filter waktu">${M==='real'?'':'Jam '}${lbl(uf.day)} ✕</button> · `:''}${sh.length} dari ${f0(l.length)} unggahan`;
  $('#posts').innerHTML=noPlat()?EMPTY:sh.map(x=>postHTML(x,sg.has(x.id))).join('')||'<div class="empty">Tidak ada unggahan untuk filter ini.</div>';
  $('#more').hidden=l.length<=uf.limit}
-function trigPost(h){const c=visPosts().filter(x=>(!x.real||inCalc(x))&&x.cat!=='netral'&&x.h<=h&&x.h>=h-(M==='real'?0:3)).sort((a,b)=>engv(b)-engv(a));return c[0]}
+function trigPost(h){const c=visPosts().filter(x=>(x.real?inCalc(x):x.rel!==false)&&x.cat!=='netral'&&x.h<=h&&x.h>=h-(M==='real'?0:3)).sort((a,b)=>engv(b)-engv(a));return c[0]}
 function rVer(){
  const dec=alerts.filter(a=>ver[a.h]),ok=dec.filter(a=>ver[a.h].d==='konfirmasi').length,fp=dec.length-ok;
  $('#vsum').innerHTML=`<h2>Rekap</h2><div class="kv" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div><b>${alerts.length-dec.length}</b><span>Menunggu</span></div><div><b>${alerts.length}</b><span>Total peringatan</span></div><div><b>${ok}</b><span>Dikonfirmasi</span></div><div><b>${fp}</b><span>False positive</span></div></div><p class="sm mute">Presisi menurut analis: <b style="color:var(--ink)">${dec.length?Math.round(ok/dec.length*100)+'%':'—'}</b></p>`;
@@ -632,7 +637,7 @@ function start(){
  S=scen(k);startHod=8+(R()*12|0);hist=new Map();posts=[];pid=0;now=-1;ver={};vlog=[];uev=[];status='';narasiH=0;$('#stsel').value='';
  for(let h=-48;h<0;h++){hist.set(h,genHour(h));if(h>=-12)genPosts(h)}
  const na=$('#narasi');if(!na.dataset.edited)na.value=`${kw} menyatakan produknya aman, sudah lolos uji mutu, dan setiap keluhan ditangani tim layanan pelanggan.`;
- $('#seed').textContent=seed;paused=false;$('#pause').textContent='Jeda';$('#pause').disabled=false;
+ $('#seed').textContent=seed;paused=false;holdAuto=false;$('#pause').textContent='Jeda';$('#pause').disabled=false;
  uev.push({h:0,t:`Pemantauan <b>${esc(kw)}</b> dimulai`});
  tick();setTimer()}
 
@@ -646,7 +651,7 @@ function setMode(m){if(m==='real'&&!RD)m='sim';M=m;clearInterval(timer);
  const real=m==='real';$('#simctl').open=false;$('#simsum').textContent=real?'Putar ulang':'Simulasi';
  $('#sknbox').hidden=real;$('#simnote').hidden=real;$('#rnote').hidden=!real;$('#rend').hidden=!real;
  for(const o of $('#spd').options)o.textContent=`${o.value/1000} detik per ${real?'6 jam data':'jam'}`;$('#spd').value=real?'1000':'3000';
- paused=false;$('#pause').textContent='Jeda';$('#pause').disabled=false;
+ paused=false;holdAuto=false;$('#pause').textContent='Jeda';$('#pause').disabled=false;
  $('#srcchip').textContent=real?`Data aktual diputar ulang · ${f0(RD.meta.n)} unggahan publik`:'Data simulasi';$('#srcchip').classList.toggle('real',real);
  $('#foot').textContent=FOOT[m]+FOOT2;$('#kwnote').hidden=true;
  ver={};vlog=[];uev=[];status='';$('#stsel').value='';uf.day=null;uf.limit=30;
@@ -657,22 +662,33 @@ $('#modeseg').addEventListener('click',e=>{const b=e.target.closest('[data-m]');
 if(!RD){const b=$('#modeseg [data-m=real]');b.disabled=true;b.title='Berkas data-aktual.js tidak ditemukan'}
 $('#plat').addEventListener('change',e=>{const id=e.target.dataset.p;if(!id)return;plat[id]=e.target.checked;
  uev.push({h:now,t:`Platform ${PLn(id)} ${plat[id]?'dinyalakan':'dimatikan'}`});compute();render()});
-/* koreksi label oleh analis (human-in-the-loop) */
+/* koreksi label oleh analis (human-in-the-loop), berlaku di mode data aktual dan simulasi */
+let holdAuto=false;
+// Pemutaran (simulasi / putar ulang) me-render ulang tiap tick; jeda selama form koreksi terbuka agar form tidak hilang.
+const holdOn=()=>{if(!paused){paused=true;holdAuto=true;$('#pause').textContent='Lanjutkan';setTimer()}};
+const holdOff=()=>{if(holdAuto&&!document.querySelector('.fix')){holdAuto=false;paused=false;$('#pause').textContent='Jeda';setTimer()}};
+const findPost=id=>posts.find(p=>ID(p)===String(id));
+// Sumbangan satu unggahan simulasi ke hitungan per jam; dipakai untuk memindahkan unggahan antarkategori saat dikoreksi.
+const contrib=(l,x)=>{const n=l.rel?1:0,neg=n&&l.sent==='negatif'?1:0;return{N:n,W:n*(x.tier+1),neg,attr:neg&&l.attr==='preventable'?1:0,d5:n&&l.delta===.5?1:0,d1:n&&l.delta===1?1:0}};
 document.addEventListener('click',e=>{const t=e.target;
  if(t.id==='dayx'){uf.day=null;rPosts();return}
- const f=t.closest('[data-fix]');if(f){const art=f.closest('.post');if(art.querySelector('.fix'))return;const x=posts.find(p=>p.id===f.dataset.fix);art.insertAdjacentHTML('beforeend',fixHTML(x));art.querySelector('.fix select').focus();return}
- if(t.closest('[data-cancel]')){t.closest('.fix').remove();return}
+ const f=t.closest('[data-fix]');if(f){const art=f.closest('.post');if(art.querySelector('.fix'))return;const x=findPost(f.dataset.fix);if(!x)return;holdOn();art.insertAdjacentHTML('beforeend',fixHTML(x));art.querySelector('.fix select').focus();return}
+ if(t.closest('[data-cancel]')){t.closest('.fix').remove();holdOff();return}
  const s=t.closest('[data-save]');if(!s)return;
- const box=s.closest('.fix'),x=posts.find(p=>p.id===s.dataset.save),get=k=>box.querySelector(`[data-k=${k}]`)?.value;
+ const box=s.closest('.fix'),x=findPost(s.dataset.save),get=k=>box.querySelector(`[data-k=${k}]`)?.value;if(!x)return;
  const an=get('an').trim();if(!an){box.querySelector('.err').textContent='Isi nama atau inisial analis.';box.querySelector('[data-k=an]').focus();return}
- const before=lab(x),nv={rel:get('rel')==='true',sent:get('sent'),attr:get('sent')==='negatif'?get('attr'):'tidak_jelas'};
+ const before=labOf(x),nv={rel:get('rel')==='true',sent:get('sent'),attr:get('sent')==='negatif'?get('attr'):'tidak_jelas'};
  if(get('delta')!=null)nv.delta=+get('delta');
  const diff=Object.keys(nv).filter(k=>String(nv[k])!==String(before[k])).map(k=>`${k} ${before[k]}→${nv[k]}`);
- $('#analis').value=an;if(!diff.length){box.remove();return}
- corr[x.id]={...nv,an,at:clock()};
- vlog.push({at:clock(),h:x.h>=0?x.h:now,an,t:`Koreksi label ${PLn(x.p)} ${x.id}: ${diff.join(', ')}`,note:''});
+ $('#analis').value=an;if(!diff.length){box.remove();holdOff();return}
+ const at=clock(),ref=x.real?x.id:`#${x.hash}`;
+ if(x.real)corr[x.id]={...nv,an,at};
+ else{const a=contrib(before,x),b=contrib(nv,x),c=hist.get(x.h)?.[x.p];
+  if(c){for(const k of Object.keys(a))c[k]=Math.max(0,c[k]+b[k]-a[k]);c.t[x.tier]=Math.max(0,c.t[x.tier]+b.N-a.N)}
+  x.rel=nv.rel;x.delta=nv.delta??0;x.cat=catOf(nv);x.fix={an,at}}
+ vlog.push({at,h:x.h>=0?x.h:now,an,t:`Koreksi label ${PLn(x.p)} ${ref}: ${diff.join(', ')}`,note:''});
  uev.push({h:x.h>=0?x.h:now,t:`${esc(an)} mengoreksi label 1 unggahan ${PLn(x.p)}`});
- compute();render()});
+ compute();render();holdOff()});
 $('#tabs').innerHTML=TABS.map(([id,n])=>`<button role="tab" id="t-${id}" aria-controls="p-${id}" aria-selected="false" tabindex="-1" type="button">${n}</button>`).join('');
 function show(id,focus){if(!RENDER[id])id='ringkasan';tab=id;
  for(const [t] of TABS){const b=$('#t-'+t),on=t===id;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1;$('#p-'+t).classList.toggle('on',on)}
@@ -697,7 +713,8 @@ $('#onlyai').addEventListener('change',e=>{uf.ai=e.target.checked;rPosts()});
 $('#more').addEventListener('click',()=>{uf.limit+=30;rPosts()});
 const needName=()=>{const an=$('#analis').value.trim();if(!an){$('#verr').textContent='Isi nama atau inisial dulu supaya keputusan tercatat.';$('#analis').focus();scrollTo({top:0,behavior:'smooth'});return null}$('#verr').textContent='';return an};
 $('#analis').addEventListener('input',()=>{$('#verr').textContent=''});
-$('#alerts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const an=needName();if(!an)return;const note=$('#catatan').value.trim();
+// Hanya tombol keputusan peringatan; tombol koreksi label di dalam kartu ditangani pengendali koreksi.
+$('#alerts').addEventListener('click',e=>{const b=e.target.closest('button[data-v],button[data-u]');if(!b)return;const an=needName();if(!an)return;const note=$('#catatan').value.trim();
  if(b.dataset.u){const h=+b.dataset.u;delete ver[h];vlog.push({at:clock(),h:now,an,t:`Buka ulang peringatan ${lbl(h)}`,note});uev.push({h:now,t:`${esc(an)} membuka ulang peringatan ${lbl(h)}`})}
  else{const h=+b.dataset.h,d=b.dataset.v,t=d==='konfirmasi'?'Konfirmasi':'False positive';ver[h]={d,an,at:clock(),h:now,note};
   vlog.push({at:clock(),h:now,an,t:`${t} · peringatan ${lbl(h)}`,note});uev.push({h:now,t:`${esc(an)}: <b>${t.toLowerCase()}</b> untuk peringatan ${lbl(h)}`})}

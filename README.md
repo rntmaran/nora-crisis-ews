@@ -77,6 +77,7 @@ GitHub Pages lewat `.github/workflows/pages.yml`. Workflow ini menerbitkan folde
 
 ## Privasi dan hak cipta
 
+- **Tautan ke unggahan asli** ("Lihat unggahan asli ↗") tersedia untuk drill-down sampai bukti. URL disusun dari ID unggahan saja, tanpa username (misalnya `x.com/i/status/<id>`, `instagram.com/p/<kode>`). Unggahan yang menyebut nama orang biasa yang disamarkan, misalnya korban atau anak-anak, **tidak diberi tautan**. Audit menolak URL yang memuat username.
 - Tidak ada username, nama, foto, bio, jumlah pengikut, atau tautan profil di repo maupun di layar. Akun hanya tampil sebagai hash acak, misalnya `akun-63252a`. Hanya nama media berita yang disebut.
 - Teks unggahan dipotong ≤ 280 karakter (judul berita ≤ 200), dan mention, tautan, surel, serta nomor telepon disamarkan (UU 27/2022 PDP). Berita ditautkan ke sumber aslinya (UU 28/2014).
 - Data mentah Apify (`data/raw/`) dan `.env` tercantum di `.gitignore`. `scripts/audit.mjs` memeriksa kunci dan sisa identitas.
@@ -87,5 +88,6 @@ GitHub Pages lewat `.github/workflows/pages.yml`. Workflow ini menerbitkan folde
 - Sampel kecil (maks. 50 per platform) dan bergantung urutan hasil pencarian tiap aktor. Threads misalnya hanya 8 dari 49 unggahan yang menyebut Sushi Yay!, dan TikTok 9 dari 50.
 - Setelah puncak 17–21 Nov, unggahan relevan tinggal 0–2 per hari, sehingga skor Desember "tidak tersedia". Skor terakhir yang tersedia adalah Waspada 67,2 pada 26 Nov.
 - Penyebab sakit belum terbukti menurut sumber yang ada. Dashboard hanya mengukur percakapan, bukan menilai benar-salahnya klaim.
-- Label Gemini bisa keliru, terutama untuk sarkasme. Karena itu ada koreksi analis. Koreksi baru tersimpan selama halaman terbuka.
+- Label Gemini bisa keliru, terutama untuk sarkasme. Karena itu analis bisa mengoreksi label di tab Unggahan dan di kartu peringatan (tab Verifikasi), baik di mode data aktual maupun simulasi. Pemutaran dijeda selama form koreksi terbuka. Koreksi hanya tersimpan selama halaman terbuka.
+- Tautan unggahan asli bisa mati kalau pemiliknya menghapus atau memprivatkan unggahan. Mode simulasi tidak punya tautan karena datanya sintetis.
 - Kunci API kelas dicabut setelah 18 Des 2026. Dashboard tetap berjalan dari cache, tetapi tarik ulang data butuh kunci baru.

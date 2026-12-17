@@ -33,6 +33,8 @@ export function maxRows(d = 50) {
 export function scrub(t, max = 280) {
   if (!t) return '';
   let s = String(t)
+    .replace(/\\u([0-9a-fA-F]{4})/g, (_, h) => String.fromCharCode(parseInt(h, 16))) // kode \uXXXX mentah dari sebagian aktor → karakter/emoji
+    .replace(/\\(?=\s|$)/g, '')
     .replace(/https?:\/\/\S+/gi, '[tautan]')
     .replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, '[surel]')
     .replace(/@[\p{L}\p{N}_.]{2,}/gu, '@akun') // termasuk handle beraksara non-Latin

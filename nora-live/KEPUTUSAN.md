@@ -52,6 +52,15 @@ Tanggal keputusan: 17 Desember 2026. Ditetapkan oleh penulis skripsi: dashboard 
 | Data aktual diputar ulang berulang (1 tick = 6 jam data, unggahan muncul sesuai jam terbit, berulang dari awal), berlabel "diputar ulang" | Tampilan statis; atau menyebutnya "live" | Permintaan penulis agar terasa seperti pemantauan berjalan; tetap jujur karena datanya snapshot 17 Des (panduan 1c) |
 | Gemini diberi konteks kasus; brand bernama mirip "SushiYa" tidak relevan | Relevansi dari kata kunci saja | Menghindari salah sasaran ke brand lain |
 
+## Koreksi label dan tautan unggahan (17 Des 2026, masukan penulis)
+
+| Keputusan | Ditolak | Alasan |
+|---|---|---|
+| Tautan "Lihat unggahan asli" pada tiap unggahan data aktual, URL dari ID saja | Tanpa tautan; atau URL asli platform yang memuat username | Analis perlu memeriksa bukti aslinya (panduan 1b), tanpa menyimpan username di repo (UU PDP) |
+| Unggahan yang menyebut nama orang biasa yang disamarkan tidak diberi tautan | Tautan untuk semua | Tautan akan membuka identitas korban/anak yang sengaja disamarkan |
+| Koreksi label juga di kartu peringatan (Verifikasi) dan di mode simulasi; di simulasi koreksi memindahkan unggahan antarkategori pada hitungan jam itu | Hanya di tab Unggahan, mode aktual | Human-in-the-loop harus konsisten di semua tempat unggahan tampil |
+| Pemutaran dijeda otomatis selama form koreksi terbuka | Pemutaran jalan terus | Render tiap tick menghapus form yang sedang diisi |
+
 ## Yang tetap mengikuti spec
 
 - Status isu (Insiden/Darurat/Krisis) diisi analis, terpisah dari level, tidak otomatis.
