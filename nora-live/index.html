@@ -56,6 +56,8 @@ form.q input{border-radius:999px;background:var(--card);padding-left:16px}
 /* title row */
 .title{display:flex;align-items:flex-end;gap:16px 28px;flex-wrap:wrap;padding-block:40px 28px}
 .title .meta{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:10px;font-size:14px;color:var(--mute)}
+/* baris sumber data (aktual/simulasi, jam, putar ulang) di bawah pencarian dan pilihan platform */
+.title .meta.mrow{flex-basis:100%;margin-top:0;padding-top:16px;border-top:1px solid var(--line)}
 .sim{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;border:1px dashed var(--mute);font-size:12px;font-weight:600;color:var(--mute)}
 .simctl{position:relative}
 .simctl summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--ink);padding:3px 10px;border-radius:999px;border:1px solid var(--line);background:var(--card)}
@@ -205,14 +207,6 @@ svg.cv.pk{cursor:pointer}
   <div>
     <h1 id="ttl">Merek X</h1>
     <p class="lede">Peringatan dini isu reputasi untuk tim PR dan komunikasi: membantu memutuskan kapan sebuah percakapan perlu dieskalasi ke penanggung jawab krisis.</p>
-    <div class="meta"><div class="seg mseg" id="modeseg" role="group" aria-label="Sumber data"><button type="button" data-m="real" aria-pressed="false">Data aktual</button><button type="button" data-m="sim" aria-pressed="true">Simulasi</button></div><span class="sim" id="srcchip">Data simulasi</span><span id="clock"></span>
-      <details class="simctl" id="simctl"><summary id="simsum">Simulasi</summary><div class="pop">
-        <div style="display:flex;gap:8px;flex-wrap:wrap"><button id="pause" type="button">Jeda</button><button id="rend" type="button" hidden>Lompat ke akhir</button></div>
-        <div><label class="f" for="spd">Kecepatan</label><select id="spd"><option value="1000">1 detik per jam</option><option value="3000" selected>3 detik per jam</option><option value="6000">6 detik per jam</option></select></div>
-        <div id="sknbox"><label class="f" for="skn">Skenario berikutnya</label><select id="skn"><option value="acak" selected>Acak</option><option value="tenang">Tenang</option><option value="bertahap">Meningkat bertahap</option><option value="lonjakan">Lonjakan tiba-tiba</option></select></div>
-        <p class="sm mute" id="simnote">Data dibuat simulasi, bukan media sosial asli. 1 tick = 1 jam. Seed <span id="seed"></span>. Skenario berlaku setelah "Mulai pantau".</p>
-        <p class="sm mute" id="rnote" hidden>Unggahan asli diputar ulang sesuai jam terbitnya, 1 tick = 6 jam data. Setelah hari terakhir, putaran kembali ke awal. Ini rekaman, bukan siaran langsung.</p>
-      </div></details></div>
   </div>
   <div class="right">
     <form class="q" id="qf" autocomplete="off">
@@ -223,6 +217,14 @@ svg.cv.pk{cursor:pointer}
     <p class="note" id="kwnote" hidden></p>
     <div class="plat" id="plat"></div>
   </div>
+  <div class="meta mrow"><div class="seg mseg" id="modeseg" role="group" aria-label="Sumber data"><button type="button" data-m="real" aria-pressed="false">Data aktual</button><button type="button" data-m="sim" aria-pressed="true">Simulasi</button></div><span class="sim" id="srcchip">Data simulasi</span><span id="clock"></span>
+      <details class="simctl" id="simctl"><summary id="simsum">Simulasi</summary><div class="pop">
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><button id="pause" type="button">Jeda</button><button id="rend" type="button" hidden>Lompat ke akhir</button></div>
+        <div><label class="f" for="spd">Kecepatan</label><select id="spd"><option value="1000">1 detik per jam</option><option value="3000" selected>3 detik per jam</option><option value="6000">6 detik per jam</option></select></div>
+        <div id="sknbox"><label class="f" for="skn">Skenario berikutnya</label><select id="skn"><option value="acak" selected>Acak</option><option value="tenang">Tenang</option><option value="bertahap">Meningkat bertahap</option><option value="lonjakan">Lonjakan tiba-tiba</option></select></div>
+        <p class="sm mute" id="simnote">Data dibuat simulasi, bukan media sosial asli. 1 tick = 1 jam. Seed <span id="seed"></span>. Skenario berlaku setelah "Mulai pantau".</p>
+        <p class="sm mute" id="rnote" hidden>Unggahan asli diputar ulang sesuai jam terbitnya, 1 tick = 6 jam data. Setelah hari terakhir, putaran kembali ke awal. Ini rekaman, bukan siaran langsung.</p>
+      </div></details></div>
 </div>
 
 <main class="wrap">
