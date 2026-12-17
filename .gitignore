@@ -1,0 +1,26 @@
+# Kredensial: jangan pernah di-commit
+.env
+.env.*
+!.env.example
+
+# Dependensi dan cache build
+node_modules/
+__pycache__/
+*.pyc
+
+# Log
+*.log
+npm-debug.log*
+
+# Data mentah dari Apify sebelum anonimisasi (berisi handle/akun asli)
+data/raw/
+# Daftar nama orang biasa yang disamarkan (isinya sendiri nama asli)
+data/samarkan.txt
+# Arsip kasus lama, dibuat sebelum penyamaran nama diperketat; disimpan lokal saja
+data/arsip/
+
+# Editor dan OS
+.DS_Store
+Thumbs.db
+.vscode/
+.claude/

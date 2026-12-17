@@ -1,0 +1,2 @@
+# Salin menjadi data/samarkan.txt (tidak di-commit). Isi nama/handle orang biasa yang disebut di teks unggahan,
+# satu per baris; saat normalisasi semuanya diganti "[nama]" dan audit akan gagal bila masih tersisa.

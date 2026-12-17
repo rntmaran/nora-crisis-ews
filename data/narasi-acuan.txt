@@ -1,0 +1,8 @@
+# Narasi acuan = pernyataan resmi terakhir organisasi yang sedang dipantau.
+# Baris berawalan # diabaikan, kecuali "# berlaku:" = waktu mulai berlaku (unggahan sebelum waktu ini: δ tidak tersedia).
+# Setelah mengubah berkas ini jalankan:  npm run label -- --ulang  &&  npm run build
+#
+# Sumber: klarifikasi pertama manajemen Sushi Yay! 16 Nov 2026, sebagaimana dikutip media (detikFood, tvOnenews, Marketing.co.id).
+# Jam terbit persisnya tidak diketahui, jadi dipakai awal hari berikutnya agar tidak berlaku sebelum terbit.
+# berlaku: 2026-11-17T00:00:00+07:00
+Manajemen Sushi Yay! menyatakan belum ada bukti bahwa sakit yang dialami konsumen setelah makan di outlet Bogor Sudirman disebabkan oleh produk Sushi Yay!. Manajemen telah menghubungi konsumen, menyampaikan permohonan maaf, dan bersedia menanggung biaya pengobatan serta mengembalikan dana (refund).

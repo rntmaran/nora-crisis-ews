@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>N.O.R.A. EWS reputasi</title>
+<meta name="claude:search" content="Prototype dashboard peringatan dini (early warning score) potensi krisis reputasi berbahasa Indonesia dengan percakapan media sosial yang disimulasikan. Analis memasukkan kata kunci, menyalakan atau mematikan platform, lalu memantau skor komposit empat indikator, linimasa eskalasi, divergensi narasi, unggahan terdeteksi, dan memverifikasi setiap peringatan. Tampilan kartu terang yang rapi dengan palet hitam, oranye jasper, merah tembaga, dan putih, untuk laptop dan tablet, mirip dashboard analitik modern.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root,:root[data-theme]{color-scheme:light;
+--bg:#f1f0ec;--card:#ffffff;--soft:#f6f5f1;--soft2:#ebe9e3;
+--ink:#03060b;--mute:#686a70;--line:#e5e3dd;
+--or:#dba145;--cu:#d67347;--or-t:#86570f;--cu-t:#a3461d;--or-b:#f8ecd6;--cu-b:#f9e2d7;--focus:#03060b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 'Geist',system-ui,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
+::selection{background:var(--or);color:#03060b}
+a{color:inherit}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(32px,4vw,44px);font-weight:600;letter-spacing:-.03em;line-height:1.05}
+h2{font-size:15px;font-weight:600}
+.wrap{max-width:1360px;margin:0 auto;padding-inline:clamp(32px,4.5vw,72px)}
+.gate{display:none}
+@media(max-width:719px){body>*:not(.gate){display:none!important}.gate{display:grid;place-items:center;min-height:100vh;padding:32px;text-align:center}.gate div{max-width:340px;display:grid;gap:12px}.gate b{font-size:22px;letter-spacing:-.02em}}
+input,select,textarea,button{font:inherit;font-size:16px;color:inherit}
+input[type=text],select,textarea{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:9px 12px;min-height:44px;width:100%}
+textarea{min-height:96px;resize:vertical;line-height:1.5}
+input:hover,select:hover,textarea:hover{border-color:var(--mute)}
+button{min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:600;font-size:15px;white-space:nowrap}
+button:hover{border-color:var(--ink)}
+button.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button.pri:hover{opacity:.85}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+label.f{display:block;font-size:13px;font-weight:600;color:var(--mute);margin:0 0 6px}
+.mute{color:var(--mute)}
+.sm{font-size:13px}
+.err{font-size:13px;color:var(--cu-t);min-height:1.3em;margin-top:6px}
+
+/* header */
+header{padding:18px 0 0}
+.hb{display:flex;align-items:center;gap:16px 24px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:20px;letter-spacing:-.02em}
+.logo i{display:grid;grid-template-columns:1fr 1fr;width:30px;height:30px;border-radius:8px;overflow:hidden}
+.logo i b:nth-child(1){background:var(--ink)}.logo i b:nth-child(2){background:var(--or)}.logo i b:nth-child(3){background:var(--cu)}.logo i b:nth-child(4){background:var(--card)}
+nav.tabs{display:flex;gap:4px;padding:5px;background:var(--card);border:1px solid var(--line);border-radius:999px;overflow-x:auto;scrollbar-width:none}
+nav.tabs button{border:0;min-height:38px;padding:0 16px;font-weight:500;color:var(--mute);background:none;flex:none}
+nav.tabs button:hover{color:var(--ink)}
+nav.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+.cnt{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;margin-left:6px;border-radius:10px;background:var(--or);color:#03060b;font-size:12px;font-weight:700}
+.right{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:12px;flex:0 1 520px}
+form.q{display:flex;gap:8px;width:100%}
+form.q button{flex:none}
+form.q input{border-radius:999px;background:var(--card);padding-left:16px}
+@media(max-width:1100px){nav.tabs{flex-wrap:wrap;border-radius:22px;flex-basis:100%}.right{flex-basis:100%;align-items:stretch}.plat{justify-content:flex-start}}
+
+/* title row */
+.title{display:flex;align-items:flex-end;gap:16px 28px;flex-wrap:wrap;padding-block:40px 28px}
+.title .meta{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:10px;font-size:14px;color:var(--mute)}
+.sim{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;border:1px dashed var(--mute);font-size:12px;font-weight:600;color:var(--mute)}
+.simctl{position:relative}
+.simctl summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--ink);padding:3px 10px;border-radius:999px;border:1px solid var(--line);background:var(--card)}
+.simctl summary::-webkit-details-marker{display:none}
+.simctl .pop{position:absolute;z-index:10;top:calc(100% + 8px);left:0;width:280px;padding:16px;border-radius:16px;background:var(--card);border:1px solid var(--line);box-shadow:0 12px 32px rgb(0 0 0/.14);display:grid;gap:12px}
+.plat{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.tg{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border:1px solid var(--line);background:var(--card);border-radius:999px;cursor:pointer;font-size:14px;font-weight:500;user-select:none}
+.tg input{position:absolute;opacity:0;width:1px;height:1px}
+.tg i{width:8px;height:8px;border-radius:50%;background:var(--ink)}
+.tg:has(input:not(:checked)){color:var(--mute);background:transparent;border-style:dashed}
+.tg:has(input:not(:checked)) i{background:transparent;border:1.5px solid var(--mute)}
+.tg:has(input:focus-visible){outline:2px solid var(--focus);outline-offset:2px}
+
+/* grid + cards */
+main{padding-bottom:48px}
+[role=tabpanel]{display:none}[role=tabpanel].on{display:block}
+.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px;display:flex;flex-direction:column;gap:16px}
+.ch{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.s12{grid-column:span 12}.s8{grid-column:span 8}.s7{grid-column:span 7}.s6{grid-column:span 6}.s5{grid-column:span 5}.s4{grid-column:span 4}.s3{grid-column:span 3}
+@media(max-width:1100px){.s8,.s7,.s5,.s4{grid-column:span 12}.s6,.s3{grid-column:span 6}}
+@media(max-width:700px){.s6,.s3{grid-column:span 12}}
+.col{display:flex;flex-direction:column;gap:20px}
+.big{font-size:clamp(52px,6vw,72px);font-weight:600;letter-spacing:-.045em;line-height:.95}
+.big small{font-size:18px;font-weight:500;color:var(--mute);letter-spacing:0;margin-left:6px}
+.num{font-size:34px;font-weight:600;letter-spacing:-.03em;line-height:1}
+.chip{font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;background:var(--soft2);color:var(--mute);white-space:nowrap}
+.lv{display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:13px;padding:4px 12px;border-radius:999px;white-space:nowrap;border:1px solid transparent}
+.lv svg{fill:currentColor;flex:none}
+.lv.l0{background:var(--soft2);color:var(--ink)}
+.lv.l1{background:var(--or-b);color:var(--or-t);border-color:color-mix(in srgb,var(--or) 50%,transparent)}
+.lv.l2{background:var(--cu-b);color:var(--cu-t);border-color:color-mix(in srgb,var(--cu) 50%,transparent)}
+.lv.na{background:transparent;color:var(--mute);border:1px dashed var(--mute)}
+.lv.big{font-size:15px;padding:6px 14px}
+.scale{position:relative;display:flex;height:8px;border-radius:4px;overflow:hidden;gap:3px}
+.scale i{border-radius:4px}
+.scale .z0{background:var(--soft2)}.scale .z1{background:color-mix(in srgb,var(--or) 45%,transparent)}.scale .z2{background:color-mix(in srgb,var(--cu) 50%,transparent)}
+.sw{position:relative}
+.sw .mk{position:absolute;top:-6px;width:4px;height:20px;background:var(--ink);border-radius:2px;transform:translateX(-50%);transition:left .6s cubic-bezier(.16,1,.3,1)}
+.sl{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);margin-top:6px;position:relative;height:16px}
+.sl span{position:absolute}.sl span:nth-child(2){left:40%;transform:translateX(-50%)}.sl span:nth-child(3){left:70%;transform:translateX(-50%)}.sl span:last-child{right:0}
+.trk{height:6px;background:var(--soft2);border-radius:3px;overflow:hidden}
+.trk i{display:block;height:100%;border-radius:3px;background:var(--ink);transition:width .6s cubic-bezier(.16,1,.3,1)}
+.kv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.kv div{background:var(--soft);border-radius:12px;padding:10px 12px}
+.kv b{display:block;font-size:17px;font-weight:600}
+.kv span{font-size:12px;color:var(--mute)}
+.rowi{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.rowi:first-child{border-top:0;padding-top:0}
+.rowi b{font-weight:600}
+svg.cv{display:block;width:100%;touch-action:pan-y}
+svg.cv text{font-size:11px;fill:var(--mute);font-family:inherit}
+#tip{position:fixed;z-index:20;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;line-height:1.5;padding:9px 12px;border-radius:10px;max-width:260px}
+.leg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;color:var(--mute)}
+.leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+
+/* posts */
+.post{display:grid;gap:8px;padding:16px;border-radius:14px;background:var(--soft)}
+.post.sug{background:var(--or-b);outline:1px solid color-mix(in srgb,var(--or) 55%,transparent)}
+.ph{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:13px}
+.ph .pf{font-weight:600}
+.ph time{margin-left:auto;color:var(--mute)}
+.cred{font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:var(--mute);background:var(--card)}
+.cred.t1{color:var(--ink)}
+.cred.t2{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.post .tx{font-size:15px;max-width:72ch}
+.pm{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-size:13px;color:var(--mute)}
+.cat{font-size:12px;font-weight:600;padding:2px 9px;border-radius:6px;background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.ai{font-weight:600;color:var(--or-t)}
+.plist{display:grid;gap:10px}
+.filters{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center}
+.seg{display:inline-flex;gap:4px;padding:4px;border-radius:999px;background:var(--soft)}
+.seg button{min-height:36px;border:0;background:none;padding:0 14px;font-weight:500;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgb(0 0 0/.12)}
+.chk{display:inline-flex;gap:8px;align-items:center;min-height:40px;font-size:14px;cursor:pointer}
+.chk input{width:18px;height:18px;accent-color:var(--or)}
+
+/* heat + log */
+.heat{display:grid;gap:8px}
+.heat .hr{display:grid;grid-template-columns:120px minmax(0,1fr);gap:12px;align-items:center;font-size:13px}
+.heat .cells{display:grid;gap:2px;height:28px}
+.heat .cells i{display:block;border-radius:2px}
+.heat .ax{display:grid;grid-template-columns:120px minmax(0,1fr);gap:12px;font-size:11px;color:var(--mute)}
+.heat .ax div{display:flex;justify-content:space-between}
+ol.log{list-style:none;padding:0;margin:0}
+ol.log li{display:grid;grid-template-columns:130px minmax(0,1fr);gap:4px 16px;padding:12px 0;border-top:1px solid var(--line);font-size:14px}
+ol.log li:first-child{border-top:0}
+ol.log time{color:var(--mute);font-size:13px}
+@media(max-width:600px){ol.log li{grid-template-columns:minmax(0,1fr)}.heat .hr,.heat .ax{grid-template-columns:80px minmax(0,1fr)}}
+
+/* verifikasi */
+.al{display:grid;gap:16px}
+.al .top{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.al .top .when{font-weight:600}
+.mini{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.mini div{background:var(--soft);border-radius:12px;padding:10px 12px;font-size:12px;color:var(--mute)}
+.mini b{display:block;font-size:18px;color:var(--ink);font-weight:600}
+.mini .hi{outline:1.5px solid var(--ink)}
+@media(max-width:500px){.mini{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.q{font-weight:600;font-size:15px}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.dec{padding:12px 14px;border-radius:12px;background:var(--soft);font-size:14px}
+.def{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.def div{background:var(--soft);border-radius:12px;padding:12px 14px;font-size:13px;color:var(--mute)}
+.def b{display:block;color:var(--ink);font-size:14px;margin-bottom:2px}
+@media(max-width:600px){.def{grid-template-columns:minmax(0,1fr)}}
+.dcol{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.dcol div{background:var(--soft);border-radius:14px;padding:14px;display:grid;grid-template-rows:auto auto 1fr;gap:6px}
+.dcol .dl{font-size:11px;line-height:1.2;color:var(--mute)}
+.dcol span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dcol span{font-size:12px;color:var(--mute)}
+.hbar{display:grid;grid-template-columns:100px minmax(0,1fr) 36px;gap:12px;align-items:center;font-size:14px}
+.hbar .trk{height:10px}
+.empty{padding:24px;border:1px dashed var(--line);border-radius:14px;color:var(--mute);text-align:center}
+footer{padding:8px 0 40px;font-size:13px;color:var(--mute)}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:10px 8px;border-top:1px solid var(--line);vertical-align:top}
+th{font-size:12px;color:var(--mute);font-weight:600;border-top:0}
+.lede{font-size:15px;color:var(--mute);margin-top:10px;max-width:62ch}
+.sim.real{border-style:solid;border-color:var(--ink);color:var(--ink)}
+.mseg{padding:3px}.mseg button{min-height:30px;font-size:13px;padding:0 12px}
+.note{font-size:13px;color:var(--mute)}
+.lab{font-size:13px;color:var(--mute);display:flex;flex-wrap:wrap;gap:2px 8px;align-items:baseline}
+.lab b{color:var(--ink);font-weight:600}
+.lk{background:none;border:0;padding:0 2px;min-height:32px;font-weight:600;font-size:13px;text-decoration:underline;text-underline-offset:3px;color:var(--ink)}
+.post.ofs .tx,.post.ofs .ph{opacity:.6}
+.fix{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;padding-top:10px;border-top:1px solid var(--line)}
+.fix label{display:grid;gap:4px;font-size:12px;font-weight:600;color:var(--mute)}
+.fix select,.fix input{min-height:38px;font-size:14px;width:auto;padding:4px 10px;background:var(--card)}
+.fix input{width:110px}
+.fix button{min-height:38px;font-size:14px;padding:0 14px}
+.fix .err{margin:0;align-self:center}
+svg.cv.pk{cursor:pointer}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-top:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header><div class="wrap hb">
+  <div class="logo"><i aria-hidden="true"><b></b><b></b><b></b><b></b></i>N.O.R.A.</div>
+  <nav class="tabs" role="tablist" id="tabs" aria-label="Bagian dashboard"></nav>
+</div></header>
+
+<div class="wrap title">
+  <div>
+    <h1 id="ttl">Merek X</h1>
+    <p class="lede">Peringatan dini isu reputasi untuk tim PR dan komunikasi: membantu memutuskan kapan sebuah percakapan perlu dieskalasi ke penanggung jawab krisis.</p>
+    <div class="meta"><div class="seg mseg" id="modeseg" role="group" aria-label="Sumber data"><button type="button" data-m="real" aria-pressed="false">Data aktual</button><button type="button" data-m="sim" aria-pressed="true">Simulasi</button></div><span class="sim" id="srcchip">Data simulasi</span><span id="clock"></span>
+      <details class="simctl" id="simctl"><summary id="simsum">Simulasi</summary><div class="pop">
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><button id="pause" type="button">Jeda</button><button id="rend" type="button" hidden>Lompat ke akhir</button></div>
+        <div><label class="f" for="spd">Kecepatan</label><select id="spd"><option value="1000">1 detik per jam</option><option value="3000" selected>3 detik per jam</option><option value="6000">6 detik per jam</option></select></div>
+        <div id="sknbox"><label class="f" for="skn">Skenario berikutnya</label><select id="skn"><option value="acak" selected>Acak</option><option value="tenang">Tenang</option><option value="bertahap">Meningkat bertahap</option><option value="lonjakan">Lonjakan tiba-tiba</option></select></div>
+        <p class="sm mute" id="simnote">Data dibuat simulasi, bukan media sosial asli. 1 tick = 1 jam. Seed <span id="seed"></span>. Skenario berlaku setelah "Mulai pantau".</p>
+        <p class="sm mute" id="rnote" hidden>Unggahan asli diputar ulang sesuai jam terbitnya, 1 tick = 6 jam data. Setelah hari terakhir, putaran kembali ke awal. Ini rekaman, bukan siaran langsung.</p>
+      </div></details></div>
+  </div>
+  <div class="right">
+    <form class="q" id="qf" autocomplete="off">
+      <label class="vh" for="kw">Kata kunci yang dipantau</label>
+      <input id="kw" type="text" maxlength="60" value="Merek X" placeholder="Merek, produk, tokoh, atau institusi">
+      <button class="pri" id="go" type="submit">Mulai pantau</button>
+    </form>
+    <p class="note" id="kwnote" hidden></p>
+    <div class="plat" id="plat"></div>
+  </div>
+</div>
+
+<main class="wrap">
+  <div role="tabpanel" id="p-ringkasan" aria-labelledby="t-ringkasan"><div class="grid">
+    <article class="card s8"><div id="score-top" style="display:grid;gap:16px"></div><svg class="cv" id="ch1" role="img" aria-label="Skor komposit 48 jam terakhir"></svg></article>
+    <article class="card s4" id="c-status"></article>
+    <div class="s12 grid" id="c-ind" style="gap:20px"></div>
+    <article class="card s7" id="c-sug"></article>
+    <div class="s5 col"><article class="card" id="c-why"></article><article class="card" id="c-plat"></article></div>
+  </div></div>
+
+  <div role="tabpanel" id="p-linimasa" aria-labelledby="t-linimasa"><div class="grid">
+    <article class="card s12"><div class="ch"><h2 id="lini-h">Skor komposit sejak baseline</h2><div class="leg"><span id="lini-base"><i style="background:var(--soft2)"></i>Baseline 48 jam</span><span><i style="background:var(--or)"></i>Waspada 40</span><span><i style="background:var(--cu)"></i>Kritis 70</span></div></div>
+      <svg class="cv" id="ch-all" role="img" aria-label="Skor komposit seluruh jam"></svg></article>
+    <article class="card s12"><div class="ch"><h2>Sebaran lintas platform</h2><span class="sm mute">Makin gelap = makin di atas baseline platform</span></div><div class="heat" id="heat"></div></article>
+    <article class="card s12"><h2>Riwayat</h2><ol class="log" id="riwayat"></ol></article>
+  </div></div>
+
+  <div role="tabpanel" id="p-indikator" aria-labelledby="t-indikator"><div class="grid">
+    <article class="card s12"><div class="ch"><h2 id="ind-f">Skor = 0,30 Volume + 0,30 Negatif + 0,25 Atribusi + 0,15 Divergensi</h2><div class="leg"><span>Normal &lt;40</span><span>Waspada 40–69</span><span>Kritis ≥70</span></div></div></article>
+    <div class="s12 grid" id="ind-cards"></div>
+    <article class="card s12"><div class="ch"><h2 id="stack-h">Kontribusi ke skor, 48 jam terakhir</h2><div class="leg" id="leg"></div></div><svg class="cv" id="stack" role="img" aria-label="Kontribusi indikator per jam"></svg></article>
+  </div></div>
+
+  <div role="tabpanel" id="p-divergensi" aria-labelledby="t-divergensi"><div class="grid">
+    <article class="card s7"><h2>Narasi acuan organisasi</h2>
+      <div><label class="f" for="narasi">Pernyataan resmi terakhir</label><textarea id="narasi"></textarea><p class="err" id="nerr"></p></div>
+      <div class="ch"><span class="sm mute" id="nnote">Berlaku mulai jam berikutnya</span><button id="nsave" type="button">Simpan narasi</button></div></article>
+    <article class="card s5" id="d-stat"></article>
+    <article class="card s7" id="d-ex"></article>
+    <article class="card s5" id="d-th"></article>
+    <article class="card s12"><h2>Divergensi narasi per jam</h2><svg class="cv" id="ch-d" role="img" aria-label="Divergensi narasi per jam"></svg></article>
+  </div></div>
+
+  <div role="tabpanel" id="p-unggahan" aria-labelledby="t-unggahan"><div class="grid">
+    <article class="card s12"><div class="filters">
+      <div class="seg" id="sortseg" role="group" aria-label="Urutkan"><button type="button" data-s="baru" aria-pressed="true">Terbaru</button><button type="button" data-s="eng" aria-pressed="false">Engagement tertinggi</button></div>
+      <div class="seg" id="cats" role="group" aria-label="Kategori"></div>
+      <label class="chk"><input type="checkbox" id="onlyai"> Hanya Saran AI</label>
+      <span class="sm mute" id="pcount" style="margin-left:auto"></span></div>
+      <div class="plist" id="posts"></div>
+      <button id="more" type="button" style="align-self:center">Tampilkan 30 lagi</button></article>
+  </div></div>
+
+  <div role="tabpanel" id="p-verifikasi" aria-labelledby="t-verifikasi"><div class="grid">
+    <article class="card s4"><h2>Analis</h2>
+      <div><label class="f" for="analis">Nama atau inisial</label><input id="analis" type="text" maxlength="40" placeholder="RA"></div>
+      <div><label class="f" for="catatan">Catatan (opsional)</label><input id="catatan" type="text" maxlength="160" placeholder="Sudah dicek ke tim produk"></div>
+      <p class="err" id="verr"></p></article>
+    <article class="card s4"><h2>Status isu</h2>
+      <p class="num" id="stnow">—</p><p class="sm mute">Ditetapkan analis, tidak diisi otomatis dari skor.</p>
+      <div style="display:flex;gap:8px;align-items:center"><label class="vh" for="stsel">Status isu</label><select id="stsel" style="flex:1 1 0;width:auto"><option value="">Belum ditetapkan</option><option>Insiden</option><option>Darurat</option><option>Krisis</option></select><button id="stset" class="pri" type="button" style="flex:none">Tetapkan</button></div></article>
+    <article class="card s4" id="vsum"></article>
+    <article class="card s12"><h2>Apa yang diverifikasi?</h2>
+      <p class="mute" style="max-width:80ch">Peringatan muncul otomatis saat skor naik ke Waspada atau Kritis. Analis memeriksa pendorong skor dan unggahan pemicunya, lalu memutuskan:</p>
+      <div class="def"><div><b>Konfirmasi</b>Kenaikan ini nyata mengarah ke potensi krisis reputasi dan perlu ditindaklanjuti.</div><div><b>False positive</b>Ramai tapi tidak berisiko, misalnya promo viral atau keluhan biasa yang sudah tertangani.</div></div></article>
+    <div class="s12 grid" id="alerts"></div>
+    <article class="card s12"><h2>Log keputusan</h2><div id="vlog"></div></article>
+  </div></div>
+</main>
+
+<footer><div class="wrap"><p id="foot">Prototype skripsi terapan. Semua percakapan, akun, dan angka adalah simulasi. Sistem memberi level peringatan; status isu dan tindakan diputuskan analis. Bukan alat untuk memantau individu atau meredam kritik yang sah.</p></div></footer>
+<div id="tip" hidden></div>
+<div class="gate" role="alert"><div><b>Buka di laptop atau tablet</b><p class="mute">N.O.R.A. dirancang untuk layar kerja analis. Gunakan layar dengan lebar minimal 720 px, atau putar tablet ke posisi mendatar.</p></div></div>
+
+<script src="data-aktual.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const f1=x=>x==null||isNaN(x)?'—':(Math.round(x*10)/10).toFixed(1).replace('.',',');
+const f0=x=>x==null?'—':Math.round(x).toLocaleString('id-ID');
+const pad=n=>String(n).padStart(2,'0');
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const mean=a=>a.length?a.reduce((s,x)=>s+x,0)/a.length:0;
+const sdev=a=>{if(a.length<2)return 0;const m=mean(a);return Math.sqrt(a.reduce((s,x)=>s+(x-m)**2,0)/(a.length-1))};
+
+function mulberry(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+let R=Math.random;
+const nrm=()=>{let u=0;while(!u)u=R();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*R())};
+function gam(k){if(k<1)return gam(k+1)*R()**(1/k);const d=k-1/3,c=1/Math.sqrt(9*d);for(;;){let x,v;do{x=nrm();v=1+c*x}while(v<=0);v=v*v*v;const u=R();if(u<1-.0331*x**4||Math.log(u)<.5*x*x+d*(1-v+Math.log(v)))return d*v}}
+function pois(l){if(l<30){const L=Math.exp(-l);let k=0,p=1;do{k++;p*=R()}while(p>L);return k-1}return Math.max(0,Math.round(l+Math.sqrt(l)*nrm()))}
+const negbin=(m,k=8)=>m<=0?0:pois(gam(k)*m/k);
+function binom(n,p){if(n<=0||p<=0)return 0;if(p>=1)return n;if(n<40){let c=0;for(let i=0;i<n;i++)if(R()<p)c++;return c}return clamp(Math.round(n*p+Math.sqrt(n*p*(1-p))*nrm()),0,n)}
+function multi(n,ps){const o=[];let rest=n,pr=1;for(let i=0;i<ps.length-1;i++){const c=binom(rest,pr>0?Math.min(1,ps[i]/pr):0);o.push(c);rest-=c;pr-=ps[i]}o.push(rest);return o}
+const pick=a=>a[R()*a.length|0];
+const hex4=()=>(R()*65536|0).toString(16).padStart(4,'0');
+
+const DIr=[.30,.25,.20,.20,.25,.45,.70,.90,1.10,1.15,1.15,1.20,1.35,1.30,1.10,1.00,1.00,1.05,1.25,1.45,1.50,1.40,1.10,.60];
+const DI=DIr.map(x=>x/mean(DIr));
+const PLS=[
+ {id:'x',name:'X',base:30,lag:0,mix:[.92,.06,.02],eng:1},
+ {id:'ig',name:'Instagram',base:20,lag:2,mix:[.9,.08,.02],eng:1.5},
+ {id:'tt',name:'TikTok',base:24,lag:1,mix:[.9,.08,.02],eng:2.2},
+ {id:'nf',name:'Berita & Forum',base:8,lag:4,mix:[.6,.15,.25],eng:.6}];
+const PLR=[{id:'x',name:'X'},{id:'th',name:'Threads'},{id:'ig',name:'Instagram'},{id:'tt',name:'TikTok'},{id:'nf',name:'Berita'}];
+let PL=PLS;
+const PLm=Object.fromEntries(PLS.map(p=>[p.id,p]));
+const PLn=id=>(PL.find(p=>p.id===id)||PLR.find(p=>p.id===id)).name;
+const TIER=['Akun biasa','Akun berpengaruh','Media & figur publik'];
+const LV=['Normal','Waspada','Kritis'];
+const SHP=['<circle cx="6" cy="6" r="5"/>','<path d="M6 .8 11.4 11H.6z"/>','<rect x="1" y="1" width="10" height="10"/>'];
+const IND=[
+ {k:'v',name:'Deviasi volume',sub:'berbobot kredibilitas sumber',w:.30,tone:100},
+ {k:'s',name:'Sentimen negatif',sub:'proporsi unggahan negatif',w:.30,tone:72},
+ {k:'a',name:'Atribusi tanggung jawab',sub:'negatif yang menyalahkan organisasi',w:.25,tone:48},
+ {k:'d',name:'Divergensi narasi',sub:'menyimpang dari narasi acuan',w:.15,tone:28}];
+const toneC=t=>`color-mix(in srgb,var(--ink) ${t}%,transparent)`;
+const CAT={netral:'Netral',keluhan:'Keluhan',atribusi:'Atribusi',divergensi:'Divergensi'};
+const TABS=[['ringkasan','Ringkasan'],['linimasa','Linimasa eskalasi'],['indikator','Indikator komposit'],['divergensi','Divergensi narasi'],['unggahan','Unggahan terdeteksi'],['verifikasi','Verifikasi analis']];
+const SC={
+ tenang:{label:'Tenang',vol:1.5,neg:.34,attr:.17,d5:.05,d1:.012,inf:.02},
+ bertahap:{label:'Meningkat bertahap',vol:4,neg:.64,attr:.5,d5:.22,d1:.14,inf:.12},
+ lonjakan:{label:'Lonjakan tiba-tiba',vol:7,neg:.72,attr:.58,d5:.25,d1:.18,inf:.15}};
+const TX={
+ netral:['baru nyobain {kw} hari ini, so far b aja sih, standar','ada yg tau {kw} buka cabang baru di mana aja?','iklan {kw} yg baru agak lebay ya wkwk tp lucu','{kw} lagi ada promo ga sih minggu ini','review singkat {kw}: oke lah buat harga segitu','konten {kw} lewat fyp, lumayan menghibur','cmiiw tp kayaknya {kw} ganti kemasan ya','harga {kw} naik dikit ya skrg, gpp sih masih worth it'],
+ keluhan:['{kw} pelayanannya lama bgt, udh 2 jam nunggu','kecewa sm {kw}, baru seminggu udh rusak','harganya kemahalan sih {kw} buat kualitas segini','cs {kw} slow respon parah, chat dr kemarin blm dibales','abis update aplikasinya {kw} nge-lag terus, please fix asap','pengiriman {kw} telat lg, ini udh ketiga kalinya','barang dr {kw} dateng penyok, refund-nya ribet bgt'],
+ atribusi:['{kw} udh tau produknya bermasalah tp tetep dijual?? parah sih','ini jelas kelalaian manajemen {kw}, bukan sekadar human error','katanya QC ketat, kok bisa lolos? {kw} kayaknya sengaja tutup mata','udh dilaporin dr bulan lalu tp {kw} diem aja. wow so responsible','katanya masalah ini udh dibahas internal {kw} dr lama tp ga ada tindakan','kalo sampe kejadian gini berarti pengawasan {kw} emang ga becus'],
+ d5:[['beneran aman ga sih produk {kw}? ada yg punya hasil uji labnya?','keamanan'],['klaim {kw} soal "sudah lolos uji" itu sumbernya dr mana ya','kejujuran'],['kok penjelasan {kw} beda sm yg beredar di grup ya','kejujuran'],['{kw} sanggup ga sih sebenernya ngurus masalah segini','kompetensi']],
+ d1:[['{kw} bilang aman padahal hasil uji yg gagal disembunyiin','keamanan'],['jangan percaya rilisnya {kw}, itu bohong. data aslinya beda','kejujuran'],['{kw} jelas ga kompeten, klaim "terkendali" cuma pencitraan','kompetensi'],['produk {kw} bahaya dan mereka tau, tp tetep ngaku aman','keamanan']]};
+const MX={
+ netral:['{kw} umumkan program kemitraan baru untuk pelaku usaha kecil','Thread forum: pengalaman pakai {kw} setahun terakhir'],
+ keluhan:['Konsumen keluhkan layanan {kw} yang lambat','Thread forum: kumpulan keluhan pengiriman {kw}'],
+ atribusi:['Pengamat menilai ada kelalaian pengawasan dalam kasus {kw}','Mantan pekerja sebut masalah {kw} sudah lama diketahui internal'],
+ d5:[['Warganet pertanyakan klaim keamanan {kw}','keamanan'],['Klaim uji mutu {kw} dipertanyakan pengguna forum','kejujuran']],
+ d1:[['Beredar tudingan {kw} menutupi hasil uji','kejujuran'],['Klaim aman {kw} disebut menyesatkan dalam diskusi forum','keamanan']]};
+
+let kw='Merek X',S=null,seed=0,startHod=10,hist=new Map(),posts=[],pid=0,now=-1,rows=[],alerts=[],mb=0,sb=0,pbase={};
+let ver={},vlog=[],uev=[],status='',narasiH=0,timer=null,paused=false,tab='ringkasan';
+const plat={x:true,th:true,ig:true,tt:true,nf:true};
+const uf={sort:'baru',cat:'semua',ai:false,limit:30,day:null};
+/* mode data: 'real' = unggahan publik (Apify) berlabel Gemini, dihitung per hari; 'sim' = simulasi per jam */
+let M='sim',RX=null,corr={};
+const RD=window.NORA_AKTUAL||null;
+const OFF=()=>M==='sim'?48:0,U=()=>M==='real'?'hari':'jam',STEP=()=>M==='real'?3:6;
+const WIB=7*3600e3,DAY=864e5;
+const dkey=t=>new Date(Date.parse(t)+WIB).toISOString().slice(0,10);
+const tz={timeZone:'Asia/Jakarta'};
+const FMD=new Intl.DateTimeFormat('id-ID',{...tz,day:'numeric',month:'short'});
+const FMW=new Intl.DateTimeFormat('id-ID',{...tz,weekday:'short',day:'numeric',month:'short'});
+const FMT=new Intl.DateTimeFormat('id-ID',{...tz,day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
+const dayDate=h=>new Date(RX.days[h]+'T12:00:00+07:00');
+const lbl=(h,min)=>{if(M==='real')return RX&&RX.days[h]?FMW.format(dayDate(h)):'—';const a=startHod+h+48;return `Hari ${Math.floor(a/24)+1} · ${pad(a%24)}.${pad(min||0)}`};
+const hod=h=>(startHod+h+48)%24;
+const clock=()=>{const d=new Date();return `${pad(d.getHours())}.${pad(d.getMinutes())}`};
+
+function scen(kind){const s={kind,...SC[kind]};
+ if(kind==='tenang'){s.on=4+(R()*18|0);s.len=8+(R()*6|0)}
+ if(kind==='bertahap'){s.on=3+(R()*6|0);s.len=30+(R()*12|0);s.shape=1.5}
+ if(kind==='lonjakan'){s.on=6+(R()*10|0);s.len=3}
+ return s}
+function ramp(h){const s=S;if(h<s.on)return 0;const t=h-s.on,x=t/s.len;
+ if(s.kind==='tenang')return x>=1?0:(x<.5?x*2:(1-x)*2);
+ if(s.kind==='bertahap')return x<1?x**s.shape:clamp(1-(t-s.len-10)/40,.5,1);
+ return x<1?x:clamp(1-(t-s.len-10)/50,.55,1)}
+function genHour(h){const rec={};
+ for(const p of PL){const r=ramp(h-p.lag),m=p.base*DI[hod(h)]*(1+(S.vol-1)*r),N=negbin(m);
+  const inf=Math.min(.3,p.mix[1]+S.inf*r),med=Math.min(.4,p.mix[2]+S.inf*.6*r);
+  const t=multi(N,[1-inf-med,inf,med]),W=t[0]+2*t[1]+3*t[2];
+  const neg=binom(N,clamp(.18+(S.neg-.18)*r+nrm()*.03,.02,.95));
+  const attr=binom(neg,clamp(.15+(S.attr-.15)*r+nrm()*.03,0,.95));
+  const p5=.04+(S.d5-.04)*r,p1=.01+(S.d1-.01)*r,[,d5,d1]=multi(N,[1-p5-p1,p5,p1]);
+  rec[p.id]={N,W,neg,attr,d5,d1,t,r}}
+ return rec}
+function genPosts(h){const rec=hist.get(h);
+ for(const p of PL){const c=rec[p.id];if(!c.N)continue;
+  const m=1+(R()<Math.min(.8,c.N/50))+(R()<Math.min(.5,c.N/140));
+  for(let i=0;i<m;i++){
+   const tw=[c.t[0],c.t[1]*3,c.t[2]*4],ts=tw[0]+tw[1]+tw[2];let u=R()*ts,tier=0;if(u>tw[0])tier=u>tw[0]+tw[1]?2:1;
+   const pd=(c.d5+c.d1)/c.N,pa=c.attr/c.N,pn=c.neg/c.N,v=R();let cat='netral',delta=0;
+   if(v<pd){cat='divergensi';delta=R()<c.d1/(c.d5+c.d1)?1:.5}else if(v<pd+pa)cat='atribusi';else if(v<Math.max(pn,pd+pa))cat='keluhan';
+   const bank=(p.id==='nf'&&tier>0)?MX:TX;let text,theme=null;
+   if(cat==='divergensi'){[text,theme]=pick(bank[delta===1?'d1':'d5'])}else text=pick(bank[cat]);
+   const eng=Math.max(1,Math.round([30,380,1600][tier]*p.eng*(1+2.5*c.r)*Math.exp(nrm())));
+   posts.push({id:++pid,h,min:R()*60|0,p:p.id,tier,cat,delta,theme,eng,text,hash:hex4()})}}}
+/* data aktual: label AI (Lapis 1) + koreksi analis → rumus skor (Lapis 2) */
+const lab=x=>x.label?(corr[x.id]?{...x.label,...corr[x.id]}:x.label):null;
+/* putar ulang: hanya unggahan yang terbit sebelum jam putar (RX.cut) yang terlihat dan dihitung */
+const seen=x=>!x.real||!RX||(x.t!=null?x.t<RX.cut:RX.k>=RX.kmax);
+const inCalc=x=>x.h>=0&&seen(x)&&!!lab(x)?.rel;
+const ctr=(I,o)=>o&&o[I.k]!=null?I.w*o[I.k]/(o.den||1):0;
+const catOf=l=>!l?'netral':l.delta!=null&&l.delta>=.5?'divergensi':l.sent==='negatif'?(l.attr==='preventable'?'atribusi':'keluhan'):'netral';
+function realInit(){
+ // Jendela pantau: dari meta.sejak (awal kasus) sampai hari penarikan; bawaan 14 hari terakhir.
+ const e=Date.parse(dkey(RD.meta.fetched_at)+'T00:00:00Z'),s0=RD.meta.sejak?Date.parse(RD.meta.sejak+'T00:00:00Z'):e-13*DAY,days=[];
+ for(let t=s0;t<=e;t+=DAY)days.push(new Date(t).toISOString().slice(0,10));
+ const ix=Object.fromEntries(days.map((d,i)=>[d,i]));
+ const t0=Date.parse(days[0]+'T00:00:00+07:00'),step=6*3600e3,tEnd=Date.parse(RD.meta.fetched_at);
+ RX={days,nh:RD.meta.narasi_berlaku?ix[dkey(RD.meta.narasi_berlaku)]??0:0,t0,step,tEnd,kmax:Math.max(0,Math.ceil((tEnd-t0)/step)-1),k:0,hold:0,cut:t0+step};
+ posts=RD.posts.map(r=>{const e=r.eng||{},parts=[e.like,e.com,e.share].filter(v=>v!=null),k=r.ts?dkey(r.ts):null;
+  return {...r,real:true,t:r.ts?Date.parse(r.ts):null,h:k in ix?ix[k]:-1,min:r.ts?Math.floor((Date.parse(r.ts)+WIB)%DAY/6e4):0,tier:r.src==='media'?2:r.src==='berpengaruh'?1:0,eng:parts.length?parts.reduce((s,v)=>s+v,0):null,cat:'netral',delta:0}})}
+const WD=()=>RX?RX.days.length:14;
+const POOL=6; // hari < 10 unggahan relevan digabung dengan hingga 6 hari sebelumnya (jendela maks. 7 hari)
+function setK(k){RX.k=k;RX.cut=k>=RX.kmax?RX.tEnd+1:RX.t0+(k+1)*RX.step}
+function computeReal(){
+ const on=PL.filter(p=>plat[p.id]),D=Math.min(RX.days.length,Math.floor((Math.min(RX.cut,RX.tEnd)-1-RX.t0)/DAY)+1);
+ hist=new Map();for(let h=0;h<D;h++){const rec={};for(const p of PL)rec[p.id]={N:0,W:0,neg:0,attr:0,d5:0,d1:0,nd:0,t:[0,0,0]};hist.set(h,rec)}
+ for(const x of posts){const l=lab(x);x.cat=catOf(l);x.delta=l?.delta??0;x.theme=l?.tema||null;if(!inCalc(x))continue;
+  const c=hist.get(x.h)[x.p];c.N++;c.W+=x.tier+1;c.t[x.tier]++;
+  if(l.sent==='negatif'){c.neg++;if(l.attr==='preventable')c.attr++}
+  if(l.delta!=null){c.nd++;if(l.delta===.5)c.d5++;if(l.delta===1)c.d1++}}
+ now=D-1;const agg=[];
+ for(let h=0;h<D;h++){const o={h,N:0,W:0,neg:0,attr:0,d5:0,d1:0,nd:0},c=hist.get(h);for(const p of on){const q=c[p.id];o.N+=q.N;o.W+=q.W;o.neg+=q.neg;o.attr+=q.attr;o.d5+=q.d5;o.d1+=q.d1;o.nd+=q.nd}agg.push(o)}
+ mb=mean(agg.map(o=>o.W));sb=sdev(agg.map(o=>o.W));
+ pbase={};for(const p of PL)pbase[p.id]=mean(agg.map((_,h)=>hist.get(h)[p.id].W));
+ agg.forEach((o,i)=>{o.score=null;o.lv=null;o.v=o.s=o.a=o.d=null;if(!on.length)return;
+  let N=o.N,neg=o.neg,attr=o.attr,d5=o.d5,d1=o.d1,nd=o.nd,k=0;
+  while(N<10&&k<POOL&&i-k-1>=0){k++;const q=agg[i-k];N+=q.N;neg+=q.neg;attr+=q.attr;d5+=q.d5;d1+=q.d1;nd+=q.nd}
+  o.pool=k;o.Np=N;o.negp=neg;o.attrp=attr;o.d5p=d5;o.d1p=d1;o.ndp=nd;if(N<10)return;
+  // Volume tidak dihitung: tarikan dibatasi 50/platform, jadi jumlahnya bukan volume percakapan sebenarnya.
+  // Divergensi hanya dari unggahan yang terbit setelah narasi acuan berlaku; sebelum itu tidak tersedia.
+  o.s=neg/N*100;o.a=neg?attr/neg*100:0;o.d=nd?(d5*.5+d1)/nd*100:null;
+  let num=0,den=0;for(const I of IND)if(o[I.k]!=null){num+=I.w*o[I.k];den+=I.w}
+  o.den=den;o.score=Math.round(num/den*10)/10;o.lv=o.score>=70?2:o.score>=40?1:0});
+ rows=agg;alerts=[];let prev=0;
+ for(const o of rows){if(o.lv==null)continue;if(o.lv>prev)alerts.push({h:o.h,lv:o.lv,score:o.score});prev=o.lv}}
+const availNote=o=>{const a=IND.filter(I=>o[I.k]!=null),m=IND.filter(I=>o[I.k]==null);
+ return `Skor sampel dari ${a.map(I=>I.name.toLowerCase()).join(' dan ')}. ${m.map((I,i)=>i?I.name.toLowerCase():I.name).join(' dan ')} tidak tersedia, jadi bobot yang ada dinormalisasi ke 100%.`};
+
+function compute(){
+ if(M==='real')return computeReal();
+ const on=PL.filter(p=>plat[p.id]),agg=[];
+ for(let h=-48;h<=now;h++){const o={h,N:0,W:0,neg:0,attr:0,d5:0,d1:0},c=hist.get(h);for(const p of on){const q=c[p.id];o.N+=q.N;o.W+=q.W;o.neg+=q.neg;o.attr+=q.attr;o.d5+=q.d5;o.d1+=q.d1}agg.push(o)}
+ const base=agg.filter(o=>o.h<0).map(o=>o.W);mb=mean(base);sb=sdev(base);
+ pbase={};for(const p of PL){const a=[];for(let h=-48;h<0;h++)a.push(hist.get(h)[p.id].W);pbase[p.id]=mean(a)}
+ agg.forEach((o,i)=>{o.score=null;o.lv=null;o.v=o.s=o.a=o.d=null;if(!on.length)return;
+  let N=o.N,neg=o.neg,attr=o.attr,d5=o.d5,d1=o.d1,k=0;
+  while(N<10&&k<24&&i-k-1>=0){k++;const q=agg[i-k];N+=q.N;neg+=q.neg;attr+=q.attr;d5+=q.d5;d1+=q.d1}
+  o.pool=k;o.Np=N;o.negp=neg;o.attrp=attr;o.d5p=d5;o.d1p=d1;if(N<10)return;
+  const z=sb>0?(o.W-mb)/sb:(o.W>mb?3:0);o.z=z;
+  o.v=clamp(z,0,3)/3*100;o.s=neg/N*100;o.a=neg?attr/neg*100:0;o.d=(d5*.5+d1)/N*100;
+  o.score=Math.round((.3*o.v+.3*o.s+.25*o.a+.15*o.d)*10)/10;o.lv=o.score>=70?2:o.score>=40?1:0});
+ rows=agg;alerts=[];let prev=0;
+ for(const o of rows){if(o.h<0||o.lv==null)continue;if(o.lv>prev)alerts.push({h:o.h,lv:o.lv,score:o.score});prev=o.lv}}
+
+const cur=()=>rows[rows.length-1];
+const row=h=>rows[h+OFF()];
+const badge=(lv,big)=>lv==null?'<span class="lv na">Tidak tersedia</span>':`<span class="lv l${lv}${big?' big':''}"><svg viewBox="0 0 12 12" width="${big?13:11}" height="${big?13:11}" aria-hidden="true">${SHP[lv]}</svg>${LV[lv]}</span>`;
+const visPosts=()=>posts.filter(x=>plat[x.p]&&seen(x));
+const engv=x=>x.eng??-1;
+function sugSet(list){list=list.filter(x=>!x.real||inCalc(x));if(!list.length)return new Set();const e=list.map(engv).sort((a,b)=>a-b),q=Math.max(0,e[Math.floor(e.length*.9)]);
+ return new Set(list.filter(x=>x.cat!=='netral'&&engv(x)>=q).sort((a,b)=>a.h-b.h||a.min-b.min).slice(0,3).map(x=>x.id))}
+const fillKw=t=>t.split('{kw}').join(kw);
+function srcLabel(x){if(x.p==='nf')return x.tier===2?'Media daring':x.tier===1?'Pengguna forum aktif':'Pengguna forum';return x.tier===2?'Figur publik':'Akun'}
+const SENT={positif:'Positif',netral:'Netral',negatif:'Negatif'},ATTR={victim:'korban',accidental:'tak disengaja',preventable:'bisa dicegah',tidak_jelas:'tidak jelas'};
+function realPostHTML(x,sug){const l=lab(x),c=corr[x.id],off=x.h<0||(l&&!l.rel);
+ const why=x.h<0?`Di luar jendela ${WD()} hari, tidak dihitung`:l&&!l.rel?'Di luar topik, tidak dihitung':'';
+ const cred=x.src_known===false?'<span class="cred">Kredibilitas tidak tersedia</span>':`<span class="cred t${x.tier}">${TIER[x.tier]}</span>`;
+ return `<article class="post${sug?' sug':''}${off?' ofs':''}" data-id="${x.id}"><div class="ph"><span class="pf">${PLn(x.p)}</span><span class="mute">${esc(x.p==='nf'?(x.outlet||'Media daring'):x.author)}</span>${cred}<time>${x.ts?FMT.format(new Date(x.ts)):'Waktu tidak tersedia'}</time></div>
+ <p class="tx">${esc(x.text)}</p><div class="pm"><span class="cat">${l?CAT[x.cat]+(x.cat==='divergensi'?` · δ ${x.delta===1?'1':'0,5'}`:''):'Label tidak tersedia'}</span><span>${x.eng==null?'Interaksi tidak tersedia':f0(x.eng)+' interaksi'}</span>${why?`<span>${why}</span>`:''}${sug?'<span class="ai">Saran AI: kemungkinan pemicu</span>':''}${x.url?`<a href="${esc(x.url)}" target="_blank" rel="noopener">Buka artikel</a>`:''}</div>
+ ${l?`<div class="lab"><span>${c?`Dikoreksi ${esc(c.an)} pukul ${c.at}:`:'Label Gemini:'}</span><b>${SENT[l.sent]||l.sent}</b>${l.sent==='negatif'?`<span>· atribusi ${ATTR[l.attr]||l.attr}</span>`:''}${l.sark?'<span>· sarkasme</span>':''}${l.ck?'<span>· campur kode</span>':''}${c?'':`<span>· ${esc(l.why||'')}</span>`}<button class="lk" type="button" data-fix="${x.id}">Koreksi label</button></div>`:''}</article>`}
+function fixHTML(x){const l=lab(x),o=(k,v,t)=>`<option value="${v}"${String(l[k])===String(v)?' selected':''}>${t}</option>`;
+ return `<div class="fix"><label>Relevan dengan topik<select data-k="rel">${o('rel',true,'Ya')}${o('rel',false,'Tidak')}</select></label>
+ <label>Sentimen<select data-k="sent">${Object.entries(SENT).map(([v,t])=>o('sent',v,t)).join('')}</select></label>
+ <label>Atribusi<select data-k="attr">${Object.entries(ATTR).map(([v,t])=>o('attr',v,t)).join('')}</select></label>
+ ${RD.meta.narasi?`<label>Divergensi<select data-k="delta">${o('delta',0,'δ 0')}${o('delta',.5,'δ 0,5')}${o('delta',1,'δ 1')}</select></label>`:''}
+ <label>Analis<input data-k="an" type="text" maxlength="40" value="${esc($('#analis').value.trim())}" placeholder="RA"></label>
+ <button class="pri" type="button" data-save="${x.id}">Simpan</button><button type="button" data-cancel>Batal</button><p class="err"></p></div>`}
+function postHTML(x,sug){if(x.real)return realPostHTML(x,sug);const p=PLm[x.p];
+ return `<article class="post${sug?' sug':''}"><div class="ph"><span class="pf">${p.name}</span><span class="mute">${srcLabel(x)} #${x.hash}</span><span class="cred t${x.tier}">${TIER[x.tier]}</span><time>${lbl(x.h,x.min)}</time></div>
+ <p class="tx">${esc(fillKw(x.text))}</p><div class="pm"><span class="cat">${CAT[x.cat]}${x.cat==='divergensi'?` · δ ${x.delta===1?'1':'0,5'}`:''}</span><span>${f0(x.eng)} interaksi</span>${sug?'<span class="ai">Saran AI: kemungkinan pemicu</span>':''}</div></article>`}
+function runStart(){let i=rows.length-1;const lv=rows[i].lv;while(i>OFF()&&rows[i-1].lv===lv)i--;return rows[i].h}
+function drill(h){uf.day=h;uf.limit=30;go('unggahan');scrollTo({top:0,behavior:'smooth'})}
+const platRatio=h=>PL.filter(q=>plat[q.id]).map(q=>({q,r:pbase[q.id]?hist.get(h)[q.id].W/pbase[q.id]:0})).sort((a,b)=>b.r-a.r);
+
+/* chart */
+const tip=$('#tip');
+function chart(svg,c){const w=svg.clientWidth;if(!w)return;const H=c.H||220,m={l:30,r:c.r??8,t:8,b:24},n=c.n,mx=c.max||100;
+ const X=i=>m.l+(n>1?i/(n-1):.5)*(w-m.l-m.r),Y=v=>m.t+(1-v/mx)*(H-m.t-m.b);
+ svg.setAttribute('viewBox',`0 0 ${w} ${H}`);svg.style.height=H+'px';let s='';
+ if(c.shade)s+=`<rect x="${X(c.shade[0])}" y="${m.t}" width="${Math.max(0,X(c.shade[1])-X(c.shade[0]))}" height="${H-m.t-m.b}" rx="6" style="fill:var(--soft)"/>`;
+ if(c.bands)s+=`<rect x="${m.l}" y="${Y(100)}" width="${w-m.l-m.r}" height="${Y(70)-Y(100)}" style="fill:var(--cu)" opacity=".1"/><rect x="${m.l}" y="${Y(70)}" width="${w-m.l-m.r}" height="${Y(40)-Y(70)}" style="fill:var(--or)" opacity=".1"/>`;
+ for(const v of c.ticks||[0,40,70,100])s+=`<line x1="${m.l}" x2="${w-m.r}" y1="${Y(v)}" y2="${Y(v)}" style="stroke:var(--line)"/><text x="${m.l-8}" y="${Y(v)+4}" text-anchor="end">${v}</text>`;
+ let lastX=-99;for(let i=0;i<n;i++){const t=c.xl(i);if(t&&X(i)-lastX>64){s+=`<text x="${X(i)}" y="${H-6}" text-anchor="middle">${t}</text>`;lastX=X(i)}}
+ if(c.bands)s+=`<line x1="${m.l}" x2="${w-m.r}" y1="${Y(40)}" y2="${Y(40)}" style="stroke:var(--or)" stroke-dasharray="4 4" stroke-width="1.5"/><line x1="${m.l}" x2="${w-m.r}" y1="${Y(70)}" y2="${Y(70)}" style="stroke:var(--cu)" stroke-dasharray="4 4" stroke-width="1.5"/>`;
+ for(const vl of c.vl||[])s+=`<line x1="${X(vl[0])}" x2="${X(vl[0])}" y1="${m.t}" y2="${H-m.b}" style="stroke:var(--mute)" stroke-dasharray="2 4"/><text x="${X(vl[0])+6}" y="${m.t+14}">${vl[1]}</text>`;
+ for(const se of c.series){let d='',pen=false,a='',st=-1;
+  // arsiran per segmen data yang bersambung, supaya celah "tidak tersedia" tidak ikut diarsir
+  const close=i=>{if(se.area&&st>=0)a+=`L${X(i).toFixed(1)} ${Y(0)}L${X(st).toFixed(1)} ${Y(0)}Z`;st=-1};
+  for(let i=0;i<n;i++){const v=se.d[i];if(v==null){if(pen)close(i-1);pen=false;continue}const p=`${X(i).toFixed(1)} ${Y(Math.min(v,mx)).toFixed(1)}`;d+=`${pen?'L':'M'}${p}`;if(!pen){st=i;a+=`M${p}`}else a+=`L${p}`;pen=true}
+  if(pen)close(n-1);
+  if(se.area&&a)s+=`<path d="${a}" style="fill:var(--ink)" opacity=".05"/>`;
+  s+=`<path d="${d}" fill="none" style="stroke:var(--ink)" stroke-width="${se.wd||2}" stroke-linejoin="round" stroke-linecap="round"/>`}
+ for(const dt of c.dots||[])s+=`<circle cx="${X(dt[0])}" cy="${Y(dt[1])}" r="5" style="fill:var(${dt[2]});stroke:var(--card)" stroke-width="2"/>`;
+ s+=`<line class="cur" y1="${m.t}" y2="${H-m.b}" style="stroke:var(--ink);opacity:0"/>`;
+ svg.innerHTML=s;svg._c={...c,w,m,X,n};svg.classList.toggle('pk',!!c.pick)}
+function hookTip(svg){
+ svg.addEventListener('pointermove',e=>{const c=svg._c;if(!c||!c.tip)return;const r=svg.getBoundingClientRect();
+  const i=clamp(Math.round((e.clientX-r.left-c.m.l)/(c.w-c.m.l-c.m.r)*(c.n-1)),0,c.n-1);
+  tip.innerHTML=c.tip(i);tip.hidden=false;const tw=tip.offsetWidth;
+  tip.style.left=clamp(e.clientX+14,8,innerWidth-tw-8)+'px';tip.style.top=(e.clientY+16)+'px';
+  const ln=svg.querySelector('.cur');ln.setAttribute('x1',c.X(i));ln.setAttribute('x2',c.X(i));ln.style.opacity=.4});
+ svg.addEventListener('pointerleave',()=>{tip.hidden=true;const ln=svg.querySelector('.cur');if(ln)ln.style.opacity=0});
+ svg.addEventListener('click',e=>{const c=svg._c;if(!c||!c.pick)return;const r=svg.getBoundingClientRect();
+  c.pick(clamp(Math.round((e.clientX-r.left-c.m.l)/(c.w-c.m.l-c.m.r)*(c.n-1)),0,c.n-1));tip.hidden=true})}
+const xlab=list=>i=>{if(M==='real')return FMD.format(dayDate(list[i].h));const h=list[i].h,hd=hod(h);return hd===0?`Hari ${Math.floor((startHod+h+48)/24)+1}`:hd%6===0?`${pad(hd)}.00`:''};
+const scoreTip=list=>i=>{const o=list[i];return (o.score==null?`<b>${lbl(o.h)}</b><br>Skor tidak tersedia`:`<b>${lbl(o.h)}</b><br>Skor ${f1(o.score)} · ${LV[o.lv]}<br>Volume ${f1(o.v)} · Negatif ${f1(o.s)}<br>Atribusi ${f1(o.a)} · Divergensi ${f1(o.d)}`)+`<br><span style="opacity:.7">Klik untuk melihat unggahannya</span>`};
+const dotC=lv=>lv===2?'--cu':'--or';
+const noPlat=()=>!PL.some(p=>plat[p.id]);
+const EMPTY='<div class="empty">Semua platform dimatikan. Nyalakan minimal satu platform.</div>';
+
+/* render */
+function rHead(){const o=cur();$('#ttl').textContent=kw;$('#clock').textContent=M==='real'?`${FMT.format(new Date(Math.min(RX.cut,RX.tEnd)))} WIB · hari ${now+1} dari ${WD()}${RX.k>=RX.kmax?' · akhir data':''}`:lbl(now);
+ const pend=alerts.filter(a=>!ver[a.h]).length;$('#t-verifikasi').innerHTML=`Verifikasi analis${pend?`<span class="cnt">${pend}</span>`:''}`}
+function rRing(){const o=cur();
+ if(noPlat()){$('#score-top').innerHTML=EMPTY;$('#ch1').innerHTML='';for(const id of ['#c-status','#c-ind','#c-sug','#c-why','#c-plat'])$(id).innerHTML='';return}
+ const rs=runStart();
+ $('#score-top').innerHTML=`<div class="ch"><h2>Skor komposit</h2>${badge(o.lv,true)}</div>
+  ${o.score==null?`<p class="big">—</p><p class="mute">${M==='real'?'Unggahan relevan kurang dari 10 walau sudah digabung 7 hari.':'Unggahan kurang dari 10 walau sudah digabung 24 jam.'} Bukan berarti Normal.</p>${(()=>{const lr=[...rows].reverse().find(r=>r.score!=null);return lr?`<p class="sm mute">Skor terakhir yang tersedia: <b style="color:var(--ink)">${f1(lr.score)}</b> (${LV[lr.lv]}) pada ${lbl(lr.h)}.</p>`:''})()}`:
+  `<div class="ch" style="align-items:flex-end"><p class="big">${f1(o.score)}<small>/ 100</small></p><p class="mute sm" style="text-align:right">${LV[o.lv]} sejak ${lbl(rs)}<br>${now-rs+1} ${U()}</p></div>
+  <div><div class="sw"><div class="scale"><i class="z0" style="width:40%"></i><i class="z1" style="width:30%"></i><i class="z2" style="width:30%"></i></div><div class="mk" style="left:${clamp(o.score,0,100)}%"></div></div><div class="sl"><span>0</span><span>40</span><span>70</span><span>100</span></div></div>
+  ${M==='real'?`<p class="sm mute">${availNote(o)}</p>`:''}`}`;
+ const pend=alerts.filter(a=>!ver[a.h]).length;
+ $('#c-status').innerHTML=`<h2>Status isu</h2><div><p class="num">${status||'—'}</p><p class="sm mute" style="margin-top:6px">${status?'Ditetapkan analis':'Belum ditetapkan analis'}</p></div>
+  <div style="border-top:1px solid var(--line);padding-top:16px"><p class="sm mute">Menunggu verifikasi</p><p class="num" style="margin-top:6px">${pend}<span class="sm mute" style="font-weight:400;letter-spacing:0"> dari ${alerts.length} peringatan</span></p></div>
+  <button class="pri" type="button" data-go="verifikasi" style="margin-top:auto">Buka verifikasi</button>`;
+ $('#c-ind').innerHTML=IND.map(I=>`<article class="card s3"><div class="ch"><h2>${I.name}</h2><span class="chip">${I.w*100}%</span></div><p class="num">${f1(o[I.k])}</p><div class="trk"><i style="width:${clamp(o[I.k]??0,0,100)}%;background:${toneC(I.tone)}"></i></div><p class="sm mute">${o[I.k]==null?'tidak tersedia':f1(ctr(I,o))+' poin ke skor'}</p></article>`).join('');
+ const vp=visPosts(),sg=sugSet(vp),sp=vp.filter(x=>sg.has(x.id));
+ $('#c-sug').innerHTML=`<div class="ch"><h2>Saran AI: kemungkinan pemicu</h2><a href="#unggahan" class="sm">Semua unggahan</a></div><div class="plist">${sp.length?sp.map(x=>postHTML(x,true)).join(''):'<div class="empty">Belum ada unggahan negatif dengan engagement tinggi.</div>'}</div><p class="sm mute">Unggahan negatif paling awal dengan engagement 10% teratas. Perlu dicek analis.</p>`;
+ const p=row(o.h-STEP()),ups=o.score==null?[]:IND.map(I=>({I,na:o[I.k]==null,dc:p&&p.score!=null?ctr(I,o)-ctr(I,p):0})).sort((a,b)=>b.dc-a.dc);
+ const d6=p&&p.score!=null&&o.score!=null?o.score-p.score:null;
+ $('#c-why').innerHTML=`<div class="ch"><h2>Perubahan ${STEP()} ${U()}</h2><span class="num" style="font-size:24px">${d6==null?'—':(d6>=0?'+':'−')+f1(Math.abs(d6))}</span></div><div>${ups.map(x=>`<div class="rowi"><span>${x.I.name}</span><b>${x.na?'<span class="mute sm" style="font-weight:400">tidak tersedia</span>':(x.dc>=0?'+':'−')+f1(Math.abs(x.dc))}</b></div>`).join('')}</div>`;
+ const pr=platRatio(now);
+ $('#c-plat').innerHTML=`<div class="ch"><h2>${M==='real'?'Sebaran hari terakhir':'Sebaran jam ini'}</h2><span class="sm mute">${M==='real'?`× rata-rata ${WD()} hari`:'× baseline'}</span></div><div>${pr.map(x=>`<div class="rowi"><span>${x.q.name} <span class="mute sm">${f0(hist.get(now)[x.q.id].N)} unggahan</span></span><b>${f1(x.r)}×</b></div>`).join('')}</div>${M==='real'?srcHTML():''}`;
+ const L=rows.slice(-48);
+ chart($('#ch1'),{n:L.length,H:200,series:[{d:L.map(r=>r.score),wd:2.5,area:1}],bands:1,xl:xlab(L),tip:scoreTip(L),pick:i=>drill(L[i].h),dots:alerts.filter(a=>a.h>=L[0].h).map(a=>[a.h-L[0].h,a.score,dotC(a.lv)])})}
+function srcHTML(){const m=RD.meta,inW=posts.filter(x=>x.h>=0).length,rel=posts.filter(inCalc).length;
+ return `<p class="sm mute" style="border-top:1px solid var(--line);padding-top:14px">Sumber: ${f0(m.n)} unggahan publik ditarik lewat Apify (maks. ${m.max_rows} per platform), dilabeli ${esc(m.model||'Gemini')}. ${f0(inW)} masuk jendela ${WD()} hari (${FMD.format(dayDate(0))}–${FMD.format(dayDate(now))}), ${f0(rel)} relevan dan dihitung. Akun disamarkan.</p>`}
+function rLini(){
+ if(noPlat()){$('#ch-all').innerHTML='';$('#heat').innerHTML=EMPTY;$('#riwayat').innerHTML='';return}
+ const sim=M==='sim';$('#lini-h').textContent=sim?'Skor komposit sejak baseline':`Skor komposit harian, ${FMD.format(dayDate(0))}–${FMD.format(dayDate(now))}`;$('#lini-base').hidden=!sim;
+ chart($('#ch-all'),{n:rows.length,H:280,series:[{d:rows.map(o=>o.score),area:1}],bands:1,shade:sim?[0,47]:null,vl:sim?[[48,'Pemantauan dimulai']]:RD.meta.narasi_berlaku&&RX.nh<=now?[[RX.nh,'Klarifikasi resmi']]:[],xl:xlab(rows),tip:scoreTip(rows),pick:i=>drill(rows[i].h),dots:alerts.map(a=>[a.h+OFF(),a.score,dotC(a.lv)])});
+ const n=rows.length,on=PL.filter(p=>plat[p.id]);
+ $('#heat').innerHTML=on.map(p=>`<div class="hr"><span>${p.name}</span><div class="cells" style="grid-template-columns:repeat(${n},minmax(0,1fr))">${rows.map(o=>{const r=pbase[p.id]?hist.get(o.h)[p.id].W/pbase[p.id]:0;return `<i title="${lbl(o.h)}: ${f1(r)}× baseline" style="background:color-mix(in srgb,var(--ink) ${Math.round(clamp(r/4,0,1)*88+6)}%,transparent)"></i>`}).join('')}</div></div>`).join('')+`<div class="ax"><span></span><div><span>${lbl(rows[0].h)}</span><span>${lbl(now)}</span></div></div>`;
+ const ev=[];let prev;
+ for(const o of rows){if(o.h<0)continue;if(o.lv!==prev){if(o.lv==null)ev.push({h:o.h,t:'Skor tidak tersedia: unggahan kurang dari 10'});else if(prev===undefined)ev.push({h:o.h,t:`Mulai di level <b>${LV[o.lv]}</b> · skor ${f1(o.score)}`});else ev.push({h:o.h,t:`${badge(o.lv)} &nbsp;Level ${o.lv>(prev??0)?'naik':'turun'} · skor ${f1(o.score)}`})}prev=o.lv}
+ for(const u of uev)ev.push(u);ev.sort((a,b)=>b.h-a.h);
+ $('#riwayat').innerHTML=ev.slice(0,50).map(e=>`<li><time>${lbl(e.h)}</time><span>${e.t}</span></li>`).join('')}
+function rInd(){
+ if(noPlat()){$('#ind-cards').innerHTML=`<div class="s12">${EMPTY}</div>`;$('#stack').innerHTML='';return}
+ const o=cur(),L=rows.slice(-48),real=M==='real';
+ $('#ind-f').textContent=real?'Skor sampel = rata-rata berbobot indikator yang tersedia (bobot 30 / 30 / 25 / 15, dinormalisasi)':'Skor = 0,30 Volume + 0,30 Negatif + 0,25 Atribusi + 0,15 Divergensi';
+ $('#stack-h').textContent=real?'Kontribusi ke skor per hari':'Kontribusi ke skor, 48 jam terakhir';
+ const inp={v:real?[['Status','tidak tersedia'],['Sebab','tarikan dibatasi'],['ΣW hari ini',f0(o.W)]]:[['ΣW jam ini',f0(o.W)],['Baseline',f1(mb)],['z',f1(o.z)]],s:[['Negatif',f0(o.negp)],['Unggahan',f0(o.Np)],['Digabung',o.pool?o.pool+' '+U():'—']],a:[['Atribusi',f0(o.attrp)],['Negatif',f0(o.negp)],['Rasio',o.negp?f1(o.attrp/o.negp*100)+'%':'—']],d:o.d==null&&real?[['Status','tidak tersedia'],['Sebab',RD.meta.narasi?'belum ada unggahan sesudah narasi':'narasi acuan belum ada'],['Unggahan',f0(o.Np)]]:[['δ 0,5',f0(o.d5p)],['δ 1',f0(o.d1p)],['Unggahan',f0(o.Np)]]};
+ const box=$('#ind-cards');
+ if(!box.children.length){box.innerHTML=IND.map(I=>`<article class="card s6"><div class="ch"><div><h2>${I.name}</h2><p class="sm mute">${I.sub}</p></div><span class="chip">bobot ${I.w*100}%</span></div><div class="ch" style="align-items:flex-end"><p class="num" id="iv-${I.k}"></p><p class="sm mute" id="ip-${I.k}"></p></div><div class="kv" id="ik-${I.k}"></div><svg class="cv" id="sm-${I.k}" role="img" aria-label="${I.name} per jam"></svg></article>`).join('');for(const I of IND)hookTip($('#sm-'+I.k))}
+ for(const I of IND){$('#iv-'+I.k).textContent=f1(o[I.k]);$('#ip-'+I.k).textContent=o[I.k]==null?'tidak tersedia':`${f1(ctr(I,o))} poin`;
+  $('#ik-'+I.k).innerHTML=inp[I.k].map(([a,b])=>`<div><b>${b}</b><span>${a}</span></div>`).join('');
+  chart($('#sm-'+I.k),{n:L.length,H:150,ticks:[0,50,100],series:[{d:L.map(r=>r[I.k]),area:1}],xl:xlab(L),tip:i=>`<b>${lbl(L[i].h)}</b><br>${I.name}: ${L[i][I.k]==null?'tidak tersedia':f1(L[i][I.k])}`})}
+ const svg=$('#stack'),w=svg.clientWidth;
+ if(w){const H=240,m={l:30,r:8,t:8,b:24},bw=(w-m.l-m.r)/L.length,Y=v=>m.t+(1-v/100)*(H-m.t-m.b);let s='';
+  for(const v of [0,40,70,100])s+=`<line x1="${m.l}" x2="${w-m.r}" y1="${Y(v)}" y2="${Y(v)}" style="stroke:var(--line)"/><text x="${m.l-8}" y="${Y(v)+4}" text-anchor="end">${v}</text>`;
+  L.forEach((r,i)=>{if(r.score==null)return;let acc=0;for(const I of IND){const c=ctr(I,r);s+=`<rect x="${m.l+i*bw+1.5}" y="${Y(acc+c)}" width="${Math.max(1,bw-3)}" height="${Math.max(0,Y(acc)-Y(acc+c))}" style="fill:${toneC(I.tone)}"/>`;acc+=c}});
+  const xl=xlab(L);let lx=-99;L.forEach((r,i)=>{const t=xl(i),x=m.l+i*bw+bw/2;if(t&&x-lx>64){s+=`<text x="${x}" y="${H-6}" text-anchor="middle">${t}</text>`;lx=x}});
+  s+=`<line x1="${m.l}" x2="${w-m.r}" y1="${Y(40)}" y2="${Y(40)}" style="stroke:var(--or)" stroke-dasharray="4 4" stroke-width="1.5"/><line x1="${m.l}" x2="${w-m.r}" y1="${Y(70)}" y2="${Y(70)}" style="stroke:var(--cu)" stroke-dasharray="4 4" stroke-width="1.5"/>`;
+  svg.setAttribute('viewBox',`0 0 ${w} ${H}`);svg.style.height=H+'px';svg.innerHTML=s}
+ $('#leg').innerHTML=IND.map(I=>`<span><i style="background:${toneC(I.tone)}"></i>${I.name}</span>`).join('')}
+function rDiv(){
+ if(noPlat()){$('#d-stat').innerHTML=EMPTY;$('#d-ex').innerHTML='';$('#d-th').innerHTML='';$('#ch-d').innerHTML='';return}
+ const real=M==='real',na=real&&!RD.meta.narasi,o=cur(),dv=visPosts().filter(x=>x.h>=narasiH&&x.cat==='divergensi'&&(!x.real||inCalc(x)));
+ const ta=$('#narasi');ta.disabled=real;$('#nsave').hidden=real;
+ const pre=real&&RD.meta.narasi_berlaku&&RX.cut<=Date.parse(RD.meta.narasi_berlaku);
+ if(pre){ta.value='';ta.placeholder='Belum ada pernyataan resmi pada titik ini';$('#nnote').textContent=`Klarifikasi resmi baru berlaku ${FMT.format(new Date(RD.meta.narasi_berlaku))} WIB; sebelum itu divergensi tidak tersedia.`}
+ else if(real){ta.value=RD.meta.narasi||'';ta.placeholder='Belum ditetapkan';$('#nnote').textContent=na?'Belum ada narasi acuan, jadi divergensi tidak tersedia (bukan 0). Isi data/narasi-acuan.txt lalu jalankan ulang pelabelan.':`Berlaku sejak ${RD.meta.narasi_berlaku?FMT.format(new Date(RD.meta.narasi_berlaku))+' WIB':'awal data'}; unggahan sebelumnya tidak dinilai δ. Dipakai Gemini saat melabeli; ubah lewat data/narasi-acuan.txt.`}
+ else $('#nnote').textContent='Berlaku mulai jam berikutnya';
+ let n5=0,n1=0,nt=0;for(const r of rows)if(r.h>=0){n5+=r.d5;n1+=r.d1;nt+=real?r.nd:r.N}
+ $('#d-stat').innerHTML=`<div class="ch"><h2>Divergensi ${real?'hari terakhir':'jam ini'}</h2><span class="num">${f1(o.d)}</span></div><div class="dcol">${[['Sejalan','δ 0',nt-n5-n1],['Mempertanyakan','δ 0,5',n5],['Membantah','δ 1',n1]].map(([a,b,c])=>`<div><span>${a}</span><span class="dl">${b}</span><p class="num" style="font-size:26px;margin-top:auto">${na?'—':f0(c)}</p></div>`).join('')}</div><p class="sm mute">${na?'Tidak tersedia: narasi acuan belum ditetapkan.':real?'Jumlah unggahan relevan sejak narasi acuan berlaku.':'Jumlah unggahan sejak pemantauan dimulai.'}</p>`;
+ const th={kejujuran:0,keamanan:0,kompetensi:0};dv.forEach(x=>{if(x.theme in th)th[x.theme]++});const tmax=Math.max(1,...Object.values(th));
+ $('#d-th').innerHTML=`<h2>Klaim inti yang diserang</h2>${na?'<div class="empty">Tidak tersedia: narasi acuan belum ditetapkan.</div>':`<div style="display:grid;gap:12px">${Object.entries(th).map(([k,v])=>`<div class="hbar"><span>${k[0].toUpperCase()+k.slice(1)}</span><div class="trk"><i style="width:${v/tmax*100}%"></i></div><b style="text-align:right">${v}</b></div>`).join('')}</div>`}`;
+ $('#d-ex').innerHTML=`<h2>Contoh yang menyimpang</h2><div class="plist">${dv.slice(-3).reverse().map(x=>postHTML(x,false)).join('')||`<div class="empty">${na?'Tidak tersedia: narasi acuan belum ditetapkan.':'Belum ada unggahan yang menyimpang dari narasi acuan.'}</div>`}</div>`;
+ const L=rows.slice(-48);chart($('#ch-d'),{n:L.length,H:200,ticks:[0,50,100],series:[{d:L.map(r=>r.d),area:1}],xl:xlab(L),tip:i=>`<b>${lbl(L[i].h)}</b><br>Divergensi ${f1(L[i].d)}`})}
+function rPosts(){
+ const vp=visPosts(),sg=sugSet(vp);let l=vp.filter(x=>(uf.cat==='semua'||x.cat===uf.cat)&&(!uf.ai||sg.has(x.id))&&(uf.day==null||x.h===uf.day));
+ l=uf.sort==='eng'?[...l].sort((a,b)=>engv(b)-engv(a)):M==='real'?[...l].sort((a,b)=>(b.ts||'').localeCompare(a.ts||'')):[...l].sort((a,b)=>b.h-a.h||b.min-a.min);
+ const sh=l.slice(0,uf.limit);
+ $('#pcount').innerHTML=noPlat()?'':`${uf.day!=null?`<button class="lk" type="button" id="dayx" title="Hapus filter waktu">${M==='real'?'':'Jam '}${lbl(uf.day)} ✕</button> · `:''}${sh.length} dari ${f0(l.length)} unggahan`;
+ $('#posts').innerHTML=noPlat()?EMPTY:sh.map(x=>postHTML(x,sg.has(x.id))).join('')||'<div class="empty">Tidak ada unggahan untuk filter ini.</div>';
+ $('#more').hidden=l.length<=uf.limit}
+function trigPost(h){const c=visPosts().filter(x=>(!x.real||inCalc(x))&&x.cat!=='netral'&&x.h<=h&&x.h>=h-(M==='real'?0:3)).sort((a,b)=>engv(b)-engv(a));return c[0]}
+function rVer(){
+ const dec=alerts.filter(a=>ver[a.h]),ok=dec.filter(a=>ver[a.h].d==='konfirmasi').length,fp=dec.length-ok;
+ $('#vsum').innerHTML=`<h2>Rekap</h2><div class="kv" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div><b>${alerts.length-dec.length}</b><span>Menunggu</span></div><div><b>${alerts.length}</b><span>Total peringatan</span></div><div><b>${ok}</b><span>Dikonfirmasi</span></div><div><b>${fp}</b><span>False positive</span></div></div><p class="sm mute">Presisi menurut analis: <b style="color:var(--ink)">${dec.length?Math.round(ok/dec.length*100)+'%':'—'}</b></p>`;
+ $('#alerts').innerHTML=alerts.length?[...alerts].reverse().map(a=>{const v=ver[a.h],r=row(a.h),pv=row(a.h-STEP()),top=IND.map(I=>({I,c:ctr(I,r)})).sort((x,y)=>y.c-x.c)[0],tp=trigPost(a.h);
+  const pr=platRatio(a.h)[0];
+  return `<article class="card s6 al"><div class="top">${badge(a.lv,true)}<span class="when">${lbl(a.h)}</span><span class="mute">skor ${f1(a.score)}${pv&&pv.score!=null?` · ${a.score>=pv.score?'naik':'turun'} ${f1(Math.abs(a.score-pv.score))} dalam ${STEP()} ${U()}`:''}</span></div>
+   <div><p class="sm mute" style="margin-bottom:8px">Pendorong skor saat peringatan muncul</p><div class="mini">${IND.map(I=>`<div class="${I===top.I?'hi':''}"><b>${f1(r[I.k])}</b>${I.name}</div>`).join('')}</div>
+   <p class="sm mute" style="margin-top:8px">Penyumbang terbesar: <b style="color:var(--ink)">${top.I.name}</b>${pr?` · volume tertinggi di ${pr.q.name} (${f1(pr.r)}× ${M==='real'?'rata-rata':'baseline'})`:''}</p></div>
+   ${tp?`<div><p class="sm mute" style="margin-bottom:8px">Unggahan pemicu dengan engagement tertinggi</p>${postHTML(tp,false)}</div>`:''}
+   ${v?`<div class="dec"><b>${v.d==='konfirmasi'?'Dikonfirmasi':'False positive'}</b> oleh ${esc(v.an)} pukul ${v.at}${v.note?` · "${esc(v.note)}"`:''}</div><div class="acts"><button type="button" data-u="${a.h}">Ubah keputusan</button></div>`:
+   `<p class="q">Apakah kenaikan ini mengarah ke potensi krisis reputasi?</p><div class="acts"><button class="pri" type="button" data-v="konfirmasi" data-h="${a.h}">Konfirmasi</button><button type="button" data-v="fp" data-h="${a.h}">False positive</button></div>`}</article>`}).join(''):'<div class="s12 empty">Belum ada peringatan. Peringatan muncul saat skor naik ke Waspada atau Kritis.</div>';
+ $('#vlog').innerHTML=vlog.length?`<table class="stack"><thead><tr><th>Waktu</th><th>Waktu data</th><th>Analis</th><th>Keputusan</th><th>Catatan</th></tr></thead><tbody>${[...vlog].reverse().map(e=>`<tr><td>${e.at}</td><td>${lbl(e.h)}</td><td>${esc(e.an)}</td><td>${e.t}</td><td>${esc(e.note||'')}</td></tr>`).join('')}</tbody></table>`:'<p class="mute sm">Belum ada keputusan.</p>';
+ $('#stnow').textContent=status||'—'}
+
+const RENDER={ringkasan:rRing,linimasa:rLini,indikator:rInd,divergensi:rDiv,unggahan:rPosts,verifikasi:rVer};
+function render(){if(!rows.length)return;rHead();RENDER[tab]()}
+
+/* kontrol */
+function setTimer(){clearInterval(timer);if(!paused)timer=setInterval(tick,+$('#spd').value)}
+// Putar ulang data aktual: maju 6 jam per tick; di akhir data berhenti 3 tick lalu kembali ke awal.
+function rtick(){if(RX.k>=RX.kmax){if(++RX.hold<4)return;RX.hold=0;setK(0);uev=[{h:0,t:'Putar ulang dimulai lagi dari awal'}]}else setK(RX.k+1);compute();render()}
+function tick(){if(M==='real')return rtick();if(now>=167){paused=true;clearInterval(timer);$('#pause').textContent='Selesai (7 hari)';$('#pause').disabled=true;return}
+ now++;hist.set(now,genHour(now));genPosts(now);compute();render()}
+function start(){
+ kw=($('#kw').value.trim()||'Merek X').slice(0,60);$('#kw').value=kw;
+ seed=Math.floor(Math.random()*1e9);R=mulberry(seed);
+ const k=$('#skn').value==='acak'?pick(['tenang','bertahap','lonjakan']):$('#skn').value;
+ S=scen(k);startHod=8+(R()*12|0);hist=new Map();posts=[];pid=0;now=-1;ver={};vlog=[];uev=[];status='';narasiH=0;$('#stsel').value='';
+ for(let h=-48;h<0;h++){hist.set(h,genHour(h));if(h>=-12)genPosts(h)}
+ const na=$('#narasi');if(!na.dataset.edited)na.value=`${kw} menyatakan produknya aman, sudah lolos uji mutu, dan setiap keluhan ditangani tim layanan pelanggan.`;
+ $('#seed').textContent=seed;paused=false;$('#pause').textContent='Jeda';$('#pause').disabled=false;
+ uev.push({h:0,t:`Pemantauan <b>${esc(kw)}</b> dimulai`});
+ tick();setTimer()}
+
+const FOOT={sim:'Mode simulasi: semua percakapan, akun, dan angka dibuat program (100% sintetis). ',
+ real:'Mode data aktual: 100% unggahan publik asli yang ditarik lewat Apify (maks. 50 per platform) dan dilabeli Gemini; akun disamarkan dan teks dipotong. Skor dihitung rumus di peramban, label bisa dikoreksi analis. '};
+const FOOT2='Sistem memberi level peringatan; status isu dan tindakan diputuskan analis. Bukan alat untuk memantau individu atau meredam kritik yang sah.';
+function setMode(m){if(m==='real'&&!RD)m='sim';M=m;clearInterval(timer);
+ for(const b of $('#modeseg').children)b.setAttribute('aria-pressed',b.dataset.m===m);
+ PL=m==='real'?PLR:PLS;for(const p of PL)plat[p.id]=true;
+ $('#plat').innerHTML=PL.map(p=>`<label class="tg"><input type="checkbox" data-p="${p.id}" checked><i aria-hidden="true"></i>${p.name}</label>`).join('');
+ const real=m==='real';$('#simctl').open=false;$('#simsum').textContent=real?'Putar ulang':'Simulasi';
+ $('#sknbox').hidden=real;$('#simnote').hidden=real;$('#rnote').hidden=!real;$('#rend').hidden=!real;
+ for(const o of $('#spd').options)o.textContent=`${o.value/1000} detik per ${real?'6 jam data':'jam'}`;$('#spd').value=real?'1000':'3000';
+ paused=false;$('#pause').textContent='Jeda';$('#pause').disabled=false;
+ $('#srcchip').textContent=real?`Data aktual diputar ulang · ${f0(RD.meta.n)} unggahan publik`:'Data simulasi';$('#srcchip').classList.toggle('real',real);
+ $('#foot').textContent=FOOT[m]+FOOT2;$('#kwnote').hidden=true;
+ ver={};vlog=[];uev=[];status='';$('#stsel').value='';uf.day=null;uf.limit=30;
+ if(m==='real'){kw=RD.meta.keyword;$('#kw').value=kw;corr={};realInit();
+  setK(0);uev.push({h:0,t:`Putar ulang data aktual: ${f0(RD.meta.n)} unggahan dari ${Object.keys(RD.meta.platforms).length} platform, ditarik ${FMT.format(new Date(RD.meta.fetched_at))} WIB`});compute();render();setTimer()}
+ else start()}
+$('#modeseg').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b&&b.dataset.m!==M)setMode(b.dataset.m)});
+if(!RD){const b=$('#modeseg [data-m=real]');b.disabled=true;b.title='Berkas data-aktual.js tidak ditemukan'}
+$('#plat').addEventListener('change',e=>{const id=e.target.dataset.p;if(!id)return;plat[id]=e.target.checked;
+ uev.push({h:now,t:`Platform ${PLn(id)} ${plat[id]?'dinyalakan':'dimatikan'}`});compute();render()});
+/* koreksi label oleh analis (human-in-the-loop) */
+document.addEventListener('click',e=>{const t=e.target;
+ if(t.id==='dayx'){uf.day=null;rPosts();return}
+ const f=t.closest('[data-fix]');if(f){const art=f.closest('.post');if(art.querySelector('.fix'))return;const x=posts.find(p=>p.id===f.dataset.fix);art.insertAdjacentHTML('beforeend',fixHTML(x));art.querySelector('.fix select').focus();return}
+ if(t.closest('[data-cancel]')){t.closest('.fix').remove();return}
+ const s=t.closest('[data-save]');if(!s)return;
+ const box=s.closest('.fix'),x=posts.find(p=>p.id===s.dataset.save),get=k=>box.querySelector(`[data-k=${k}]`)?.value;
+ const an=get('an').trim();if(!an){box.querySelector('.err').textContent='Isi nama atau inisial analis.';box.querySelector('[data-k=an]').focus();return}
+ const before=lab(x),nv={rel:get('rel')==='true',sent:get('sent'),attr:get('sent')==='negatif'?get('attr'):'tidak_jelas'};
+ if(get('delta')!=null)nv.delta=+get('delta');
+ const diff=Object.keys(nv).filter(k=>String(nv[k])!==String(before[k])).map(k=>`${k} ${before[k]}→${nv[k]}`);
+ $('#analis').value=an;if(!diff.length){box.remove();return}
+ corr[x.id]={...nv,an,at:clock()};
+ vlog.push({at:clock(),h:x.h>=0?x.h:now,an,t:`Koreksi label ${PLn(x.p)} ${x.id}: ${diff.join(', ')}`,note:''});
+ uev.push({h:x.h>=0?x.h:now,t:`${esc(an)} mengoreksi label 1 unggahan ${PLn(x.p)}`});
+ compute();render()});
+$('#tabs').innerHTML=TABS.map(([id,n])=>`<button role="tab" id="t-${id}" aria-controls="p-${id}" aria-selected="false" tabindex="-1" type="button">${n}</button>`).join('');
+function show(id,focus){if(!RENDER[id])id='ringkasan';tab=id;
+ for(const [t] of TABS){const b=$('#t-'+t),on=t===id;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1;$('#p-'+t).classList.toggle('on',on)}
+ if(focus)$('#t-'+id).focus();tip.hidden=true;render()}
+const go=(id,focus)=>{try{history.replaceState(null,'','#'+id)}catch(_){}show(id,focus)};
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('[role=tab]');if(b)go(b.id.slice(2))});
+document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"],[data-go]');if(!a)return;const id=a.dataset.go||a.getAttribute('href').slice(1);if(!RENDER[id])return;e.preventDefault();go(id);scrollTo({top:0,behavior:'smooth'})});
+$('#tabs').addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;e.preventDefault();
+ let i=TABS.findIndex(t=>t[0]===tab);i=e.key==='Home'?0:e.key==='End'?TABS.length-1:(i+(e.key==='ArrowRight'?1:-1)+TABS.length)%TABS.length;go(TABS[i][0],true)});
+addEventListener('hashchange',()=>show(location.hash.slice(1)));
+$('#qf').addEventListener('submit',e=>{e.preventDefault();const k=$('#kw').value.trim();
+ if(M==='real'){if(!k||k.toLowerCase()===RD.meta.keyword.toLowerCase()){$('#kw').value=RD.meta.keyword;render();return}
+  setMode('sim');$('#kwnote').textContent=`Data aktual baru tersedia untuk "${RD.meta.keyword}". "${k}" dipantau dengan data simulasi.`;$('#kwnote').hidden=false;return}
+ start()});
+$('#pause').addEventListener('click',()=>{paused=!paused;$('#pause').textContent=paused?'Lanjutkan':'Jeda';setTimer()});
+$('#spd').addEventListener('change',setTimer);
+$('#rend').addEventListener('click',()=>{if(M!=='real')return;setK(RX.kmax);RX.hold=0;compute();render()});
+$('#cats').innerHTML=[['semua','Semua'],...Object.entries(CAT)].map(([k,n])=>`<button type="button" data-c="${k}" aria-pressed="${k==='semua'}">${n}</button>`).join('');
+$('#cats').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;uf.cat=b.dataset.c;uf.limit=30;for(const x of $('#cats').children)x.setAttribute('aria-pressed',x===b);rPosts()});
+$('#sortseg').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;uf.sort=b.dataset.s;uf.limit=30;for(const x of $('#sortseg').children)x.setAttribute('aria-pressed',x===b);rPosts()});
+$('#onlyai').addEventListener('change',e=>{uf.ai=e.target.checked;rPosts()});
+$('#more').addEventListener('click',()=>{uf.limit+=30;rPosts()});
+const needName=()=>{const an=$('#analis').value.trim();if(!an){$('#verr').textContent='Isi nama atau inisial dulu supaya keputusan tercatat.';$('#analis').focus();scrollTo({top:0,behavior:'smooth'});return null}$('#verr').textContent='';return an};
+$('#analis').addEventListener('input',()=>{$('#verr').textContent=''});
+$('#alerts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const an=needName();if(!an)return;const note=$('#catatan').value.trim();
+ if(b.dataset.u){const h=+b.dataset.u;delete ver[h];vlog.push({at:clock(),h:now,an,t:`Buka ulang peringatan ${lbl(h)}`,note});uev.push({h:now,t:`${esc(an)} membuka ulang peringatan ${lbl(h)}`})}
+ else{const h=+b.dataset.h,d=b.dataset.v,t=d==='konfirmasi'?'Konfirmasi':'False positive';ver[h]={d,an,at:clock(),h:now,note};
+  vlog.push({at:clock(),h:now,an,t:`${t} · peringatan ${lbl(h)}`,note});uev.push({h:now,t:`${esc(an)}: <b>${t.toLowerCase()}</b> untuk peringatan ${lbl(h)}`})}
+ rVer();rHead()});
+$('#stset').addEventListener('click',()=>{const an=needName();if(!an)return;const v=$('#stsel').value;if(v===status)return;
+ vlog.push({at:clock(),h:now,an,t:`Status isu: ${status||'belum ditetapkan'} → ${v||'belum ditetapkan'}`,note:$('#catatan').value.trim()});
+ uev.push({h:now,t:`${esc(an)} menetapkan status isu <b>${v||'belum ditetapkan'}</b>`});status=v;rVer();rHead()});
+$('#narasi').addEventListener('input',e=>{e.target.dataset.edited=1;$('#nerr').textContent=''});
+$('#nsave').addEventListener('click',()=>{const t=$('#narasi').value.trim();if(t.length<15){$('#nerr').textContent='Tulis minimal satu kalimat.';return}
+ narasiH=now+1;uev.push({h:now,t:'Narasi acuan diperbarui'});$('#nsave').textContent='Tersimpan';setTimeout(()=>{$('#nsave').textContent='Simpan narasi'},1600)});
+for(const id of ['ch1','ch-all','ch-d'])hookTip($('#'+id));
+let lastW=0;const ro=new ResizeObserver(()=>{const w=$('main').clientWidth;if(w===lastW)return;lastW=w;if(rows.length)RENDER[tab]()});ro.observe($('main'));
+tab=TABS.some(t=>t[0]===location.hash.slice(1))?location.hash.slice(1):'ringkasan';
+setMode(RD?'real':'sim');show(tab);
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('#kw,#narasi,#analis,#catatan').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>

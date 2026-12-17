@@ -1,0 +1,4 @@
+# Konteks kasus untuk pelabel AI (baris berawalan # diabaikan).
+Organisasi yang dipantau: Sushi Yay! (jaringan restoran sushi di Indonesia).
+Isu yang sedang berjalan: dugaan keracunan makanan setelah konsumen makan paket all you can eat di outlet Sushi Yay! Bogor Sudirman, viral di TikTok sejak 15 Nov 2026 (4 orang sakit, 2 masuk IGD); berkembang ke keluhan soal penanganan komplain dan dugaan intimidasi terhadap korban.
+Relevan = unggahan yang membahas Sushi Yay! sebagai organisasi (insiden ini, layanan, makanan, promo, ulasan). Tidak relevan: brand lain bernama mirip "SushiYa" (beda pemilik), restoran sushi lain, atau konten yang tidak menyinggung Sushi Yay!.

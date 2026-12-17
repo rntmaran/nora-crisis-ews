@@ -1,0 +1,16 @@
+{
+  "name": "nora-crisis-ews",
+  "version": "1.0.0",
+  "private": true,
+  "description": "N.O.R.A. — prototype peringatan dini potensi krisis reputasi (Apify + Gemini, rumus skor deterministik)",
+  "type": "module",
+  "engines": { "node": ">=20.12" },
+  "scripts": {
+    "fetch": "node scripts/fetch-apify.mjs --kw=\"Sushi Yay\" --isu=\"keracunan\" --sejak=2026-11-08 --max=50",
+    "normalize": "node scripts/normalize.mjs",
+    "label": "node scripts/label-gemini.mjs",
+    "build": "node scripts/build-data.mjs",
+    "data": "npm run normalize && npm run label && npm run build",
+    "serve": "node scripts/serve.mjs"
+  }
+}
