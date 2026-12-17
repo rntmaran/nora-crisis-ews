@@ -2,6 +2,8 @@
 
 Prototype dashboard peringatan dini potensi krisis reputasi pada percakapan digital berbahasa Indonesia.
 
+**Coba langsung:** https://rntmaran.github.io/nora-crisis-ews/ (buka di laptop atau tablet)
+
 - **Pengguna sasaran:** analis PR, tim komunikasi korporat, dan tim monitoring media sosial.
 - **Keputusan yang dibantu:** *apakah sebuah isu sudah perlu dieskalasi ke penanggung jawab krisis sekarang, atau cukup dipantau?*
 - **Batas peran:** sistem hanya memberi **level peringatan** (Normal < 40, Waspada 40–69, Kritis ≥ 70). **Status isu** (Insiden, Darurat, Krisis) selalu ditetapkan analis, tidak pernah diisi otomatis.
